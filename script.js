@@ -1,9 +1,10 @@
 const STORAGE_KEY = 'babyTrackerRecords_v2';
 const API_URL = (window.BABY_TRACKER_API_URL || '').trim();
-let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let records = [];
+try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { records = []; }
 let selectedFeed = 'bottle';
 let selectedQuarterOunces = 12;
-let cloudReady = false;
+let reminderShownFor = '';
 const $ = id => document.getElementById(id);
 
 function localDateTimeParts(date = new Date()) { const pad=n=>String(n).padStart(2,'0'); return {date:`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`,time:`${pad(date.getHours())}:${pad(date.getMinutes())}`}; }
@@ -11,33 +12,102 @@ function setCurrentDateTime(){const p=localDateTimeParts();$('feedDate').value=p
 function saveLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}
 function saveRecords(){saveLocal();render();}
 function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function eventDate(r){return new Date(`${r.date}T${r.time}`)}
+function eventDate(r){return new Date(`${r.date}T${r.time||'12:00'}`)}
 function today(){return localDateTimeParts().date}
 function fmtTime(date){return date.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit',hour12:true});}
 function fmtDate(date){return date.toLocaleDateString('es-CA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
 function formatOunces(q){const whole=Math.floor(q/4),fraction=q%4,fr=['','¼','½','¾'];return whole?`${whole}${fr[fraction]} oz`:`${fr[fraction]} oz`;}
-function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
-
-// JSONP transport works when the app is opened as a local file and avoids browser CORS issues.
+function formatSleepDuration(hours){const totalMinutes=Math.round(Number(hours||0)*60),h=Math.floor(totalMinutes/60),m=totalMinutes%60;return `${h} h${m?` ${m} min`:''}`;}
+function formatWeight(value){return Number(value||0).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');}
+function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
 function apiRequest(params){return new Promise((resolve,reject)=>{if(!API_URL){reject(new Error('Google Sheets no está conectado'));return;}const cb='babyTrackerJsonp_'+Date.now()+'_'+Math.random().toString(36).slice(2);const script=document.createElement('script');const timeout=setTimeout(()=>{cleanup();reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));},15000);function cleanup(){clearTimeout(timeout);delete window[cb];script.remove();}window[cb]=data=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data?.error||'Error de Google Sheets'));};script.onerror=()=>{cleanup();reject(new Error('No se pudo conectar con Google Sheets'));};const query=new URLSearchParams({...params,callback:cb});script.src=API_URL+(API_URL.includes('?')?'&':'?')+query.toString();document.head.appendChild(script);});}
-async function loadCloudRecords(){if(!API_URL)return;try{const response=await apiRequest({action:'get'});const cloudRecords=response.records||[];
-  // If the cloud sheet is empty, migrate records stored locally in this browser once.
-  if(cloudRecords.length===0&&records.length){showToast('Importando registros locales a Google Sheets…');for(const r of records){await apiRequest({action:'add',id:r.id,type:r.type,date:r.date,time:r.time,ounces:r.ounces==null?'':r.ounces});}const reloaded=await apiRequest({action:'get'});records=reloaded.records||[];showToast('Registros anteriores sincronizados ☁️');}
+async function syncAdd(r){if(!API_URL)return;const params={action:'add',id:r.id,type:r.type,date:r.date,time:r.time||'12:00',ounces:r.ounces==null?'':r.ounces,durationHours:r.durationHours??'',weightKg:r.weightKg??''};await apiRequest(params);}
+async function loadCloudRecords(){if(!API_URL){render();return;}try{const response=await apiRequest({action:'get'});const cloudRecords=response.records||[];
+  if(cloudRecords.length===0&&records.length){showToast('Importando registros locales a Google Sheets…');for(const r of records){try{await syncAdd(r);}catch(e){console.warn(e);}}const reloaded=await apiRequest({action:'get'});records=reloaded.records||[];}
   else records=cloudRecords;
-  cloudReady=true;saveLocal();render();
-}catch(e){showToast('Google Sheets: '+e.message+' · usando datos locales');}}
-async function addRecord(type,date=today(),time=localDateTimeParts().time,ounces=null){const r={id:makeId(),type,date,time,ounces};records.push(r);saveRecords();showToast(type==='pee'?'Pipí registrado 💧':type==='poop'?'Popó registrada 💩':'Toma registrada 🍼');if(API_URL){try{await apiRequest({action:'add',id:r.id,type:r.type,date:r.date,time:r.time,ounces:r.ounces==null?'':r.ounces});}catch(e){showToast('Guardado local; error al sincronizar ☁️');}}}
-function render(){const dayRecords=records.filter(r=>r.date===today());const bottles=dayRecords.filter(r=>r.type==='bottle'),breasts=dayRecords.filter(r=>r.type==='breast');$('bottleCount').textContent=bottles.length;$('breastCount').textContent=breasts.length;$('totalFeeds').textContent=bottles.length+breasts.length;const totalQuarterOz=bottles.reduce((sum,r)=>sum+Math.round(Number(r.ounces||0)*4),0);$('totalOunces').textContent=formatOunces(totalQuarterOz);$('peeCount').textContent=dayRecords.filter(r=>r.type==='pee').length;$('poopCount').textContent=dayRecords.filter(r=>r.type==='poop').length;renderLastEvents();}
+  saveLocal();render();showToast('Google Sheets sincronizado ☁️');
+}catch(e){showToast('Google Sheets: '+e.message+' · usando datos locales');render();}}
+async function addRecord(type,extra={}){const p=localDateTimeParts();const r={id:makeId(),type,date:p.date,time:p.time,...extra};records.push(r);saveRecords();showToast(type==='pee'?'Pipí registrado 💧':type==='poop'?'Popó registrada 💩':type==='sleep'?'Sueño registrado 😴':type==='weight'?'Peso registrado ⚖️':'Toma registrada 🍼');try{await syncAdd(r);}catch(e){if(API_URL)showToast('Guardado local; error al sincronizar ☁️');}}
+function sorted(type){const types=Array.isArray(type)?type:[type];return records.filter(r=>!type||types.includes(r.type)).sort((a,b)=>eventDate(b)-eventDate(a));}
 function latestOf(types){return records.filter(r=>types.includes(r.type)).sort((a,b)=>eventDate(b)-eventDate(a))[0]||null;}
 function formatLastEvent(record){if(!record)return 'Sin registros';const d=eventDate(record),time=fmtTime(d);return record.date===today()?time:`${time} · ${d.toLocaleDateString('es-CA',{day:'numeric',month:'short'})}`;}
-function renderLastEvents(){$('lastFeed').textContent=formatLastEvent(latestOf(['bottle','breast']));$('lastPee').textContent=formatLastEvent(latestOf(['pee']));$('lastPoop').textContent=formatLastEvent(latestOf(['poop']));}
+function detailFor(r){if(r.type==='bottle')return `Biberón · ${formatOunces(Math.round(Number(r.ounces||0)*4))}`;if(r.type==='breast')return 'Pecho';if(r.type==='pee')return 'Pipí';if(r.type==='poop')return 'Popó';if(r.type==='sleep')return `Sueño · ${formatSleepDuration(r.durationHours??r.value??0)}`;if(r.type==='weight')return `Peso · ${formatWeight(r.weightKg??r.value??0)} kg`;return r.type;}
+function dateLabel(r){return eventDate(r).toLocaleDateString('es-CA',{day:'numeric',month:'short'});}
+function renderRecent(target,type){const el=$(target),items=sorted(type).slice(0,3);el.innerHTML=items.length?items.map(r=>`<div class="recent-item"><strong>${detailFor(r)}</strong>${dateLabel(r)} · ${fmtTime(eventDate(r))}</div>`).join(''):'<div class="recent-item">Sin registros</div>';}
+function getMonthlyChartData(){
+  const now=new Date(),year=now.getFullYear(),month=now.getMonth(),totalDays=new Date(year,month+1,0).getDate();
+  const days=[];
+  for(let day=1;day<=totalDays;day++){
+    const key=`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    days.push({key,day,ounces:0,pee:0,poop:0,sleep:0,weight:null,weightTime:null});
+  }
+  const byDate=new Map(days.map(d=>[d.key,d]));
+  records.forEach(r=>{
+    const day=byDate.get(r.date);if(!day)return;
+    if(r.type==='bottle')day.ounces+=Number(r.ounces||0);
+    else if(r.type==='pee')day.pee++;
+    else if(r.type==='poop')day.poop++;
+    else if(r.type==='sleep')day.sleep+=Number(r.durationHours??r.value??0);
+    else if(r.type==='weight'){
+      const stamp=eventDate(r).getTime();
+      if(day.weightTime===null||stamp>=day.weightTime){day.weight=Number(r.weightKg??r.value??0);day.weightTime=stamp;}
+    }
+  });
+  return {days,year,month};
+}
+function renderMonthlyChart(){
+  const el=$('monthlyChart');if(!el)return;
+  const {days,year,month}=getMonthlyChartData();
+  $('chartMonthLabel').textContent=new Date(year,month,1).toLocaleDateString('es-CA',{month:'long',year:'numeric'});
+  const series=[
+    {key:'ounces',label:'Onzas',unit:'oz',color:'#8b59d0',mode:'zero'},
+    {key:'pee',label:'Pipí',unit:'registros',color:'#399bd4',mode:'zero'},
+    {key:'poop',label:'Popó',unit:'registros',color:'#d59a36',mode:'zero'},
+    {key:'sleep',label:'Sueño',unit:'h',color:'#d94b55',mode:'zero'},
+    {key:'weight',label:'Peso',unit:'kg',color:'#35a17e',mode:'range'}
+  ];
+  const W=Math.max(1000,days.length*34),H=340,left=48,right=24,top=24,bottom=48,plotW=W-left-right,plotH=H-top-bottom;
+  const x=i=>left+(days.length<=1?plotW/2:i*plotW/(days.length-1));
+  const y=v=>top+plotH-(v/100)*plotH;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Desarrollo diario de ${$('chartMonthLabel').textContent}, con líneas de onzas, pipí, popó, sueño y peso">`;
+  [0,25,50,75,100].forEach(v=>{const yy=y(v);svg+=`<line x1="${left}" y1="${yy}" x2="${W-right}" y2="${yy}" class="monthly-chart-grid"/><text x="${left-10}" y="${yy+4}" text-anchor="end" class="monthly-chart-axis">${v}</text>`;});
+  days.forEach((d,i)=>{svg+=`<text x="${x(i)}" y="${H-18}" text-anchor="middle" class="monthly-chart-day">${d.day}</text>`;});
+  series.forEach(s=>{
+    const present=days.map((d,i)=>({i,value:d[s.key]})).filter(p=>p.value!==null&&Number.isFinite(p.value));
+    if(!present.length)return;
+    let min=0,max=0;
+    if(s.mode==='range'){
+      min=Math.min(...present.map(p=>p.value));max=Math.max(...present.map(p=>p.value));
+    }else max=Math.max(...present.map(p=>p.value));
+    const scale=value=>s.mode==='range'?(max===min?50:((value-min)/(max-min))*100):(max===0?0:(value/max)*100);
+    const points=present.map(p=>({...p,scaled:scale(p.value)}));
+    if(points.length>1)svg+=`<polyline points="${points.map(p=>`${x(p.i)},${y(p.scaled)}`).join(' ')}" class="monthly-chart-line" stroke="${s.color}"/>`;
+    points.forEach(p=>{
+      const real=s.key==='ounces'?`${p.value.toFixed(1)} oz`:s.key==='sleep'?`${p.value.toFixed(1)} h`:s.key==='weight'?`${p.value.toFixed(1)} kg`:`${p.value} ${s.unit}`;
+      const label=`Día ${days[p.i].day} · ${s.label}: ${real}`;
+      svg+=`<circle cx="${x(p.i)}" cy="${y(p.scaled)}" r="5" fill="${s.color}" class="monthly-chart-point" tabindex="0" role="img" aria-label="${label}"><title>${label}</title></circle>`;
+    });
+  });
+  svg+='</svg>';el.innerHTML=svg;
+}
+function renderCharts(){renderMonthlyChart();}
+function render(){const dayRecords=records.filter(r=>r.date===today());const bottles=dayRecords.filter(r=>r.type==='bottle'),breasts=dayRecords.filter(r=>r.type==='breast');$('bottleCount').textContent=bottles.length;$('breastCount').textContent=breasts.length;$('totalFeeds').textContent=bottles.length+breasts.length;const totalQuarterOz=bottles.reduce((sum,r)=>sum+Math.round(Number(r.ounces||0)*4),0);$('totalOunces').textContent=formatOunces(totalQuarterOz);$('peeCount').textContent=dayRecords.filter(r=>r.type==='pee').length;$('poopCount').textContent=dayRecords.filter(r=>r.type==='poop').length;renderRecent('recentFeeds',['bottle','breast']);renderRecent('recentSleeps','sleep');renderRecent('recentWeights','weight');renderCharts();updateReminderStatus();}
 function selectFeed(feed){selectedFeed=feed;document.querySelectorAll('.choice').forEach(button=>{const active=button.dataset.feed===feed;button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false');});$('amountSection').hidden=feed==='breast';$('saveFeed').textContent=feed==='breast'?'✓  Guardar toma de pecho':'✓  Guardar toma';}
 function updateOunceDisplay(){const whole=Math.floor(selectedQuarterOunces/4),fraction=selectedQuarterOunces%4;$('ounceWholeSelect').value=String(whole);$('ounceFractionSelect').value=String(fraction);const fs=$('ounceFractionSelect');[...fs.options].forEach(o=>o.disabled=whole===10&&o.value!=='0');if(whole===10&&fraction!==0){selectedQuarterOunces=40;fs.value='0';}}
 function updateOuncesFromMenus(){let whole=Number($('ounceWholeSelect').value),fraction=Number($('ounceFractionSelect').value);if(whole===10)fraction=0;selectedQuarterOunces=whole*4+fraction;updateOunceDisplay();}
 function refreshDateTimeLimits(){const p=localDateTimeParts(),di=$('feedDate'),ti=$('feedTime');di.max=p.date;if(di.value===p.date)ti.max=p.time;else ti.removeAttribute('max');}
 function isFutureDateTime(d,t){return !!d&&!!t&&new Date(`${d}T${t}`)>new Date();}
 $('useNow').onclick=setCurrentDateTime;document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>selectFeed(b.dataset.feed));$('ounceWholeSelect').onchange=updateOuncesFromMenus;$('ounceFractionSelect').onchange=updateOuncesFromMenus;$('feedDate').addEventListener('change',refreshDateTimeLimits);$('feedTime').addEventListener('change',refreshDateTimeLimits);
-$('saveFeed').onclick=async()=>{refreshDateTimeLimits();const d=$('feedDate').value,t=$('feedTime').value;if(!d||!t){showToast('Selecciona fecha y hora');return;}if(d>today()){showToast('No puedes seleccionar una fecha futura');return;}if(isFutureDateTime(d,t)){showToast('No puedes seleccionar una hora futura');return;}const oz=selectedFeed==='bottle'?selectedQuarterOunces/4:null;await addRecord(selectedFeed,d,t,oz);setCurrentDateTime();};
-$('quickPee').onclick=()=>{const p=localDateTimeParts();addRecord('pee',p.date,p.time);};$('quickPoop').onclick=()=>{const p=localDateTimeParts();addRecord('poop',p.date,p.time);};
-function updateClock(){const n=new Date();$('todayLabel').textContent=fmtDate(n);$('clock').textContent=fmtTime(n);refreshDateTimeLimits();}
-setCurrentDateTime();selectFeed(selectedFeed);updateOunceDisplay();updateClock();setInterval(updateClock,1000);render();if(API_URL)loadCloudRecords();
+$('saveFeed').onclick=async()=>{refreshDateTimeLimits();const d=$('feedDate').value,t=$('feedTime').value;if(!d||!t){showToast('Selecciona fecha y hora');return;}if(d>today()||isFutureDateTime(d,t)){showToast('No puedes seleccionar una fecha u hora futura');return;}const oz=selectedFeed==='bottle'?selectedQuarterOunces/4:null;const r={id:makeId(),type:selectedFeed,date:d,time:t,ounces:oz};records.push(r);saveRecords();showToast('Toma registrada 🍼');try{await syncAdd(r);}catch(e){if(API_URL)showToast('Guardado local; error al sincronizar ☁️');}setCurrentDateTime();};
+$('quickPee').onclick=()=>addRecord('pee');$('quickPoop').onclick=()=>addRecord('poop');
+$('saveSleep').onclick=()=>{const hours=Number($('sleepHoursSelect').value),minutes=Number($('sleepMinutesSelect').value);const durationHours=hours+minutes/60;if(durationHours<=0){showToast('Selecciona una duración mayor que cero');return;}addRecord('sleep',{durationHours});};
+$('saveWeight').onclick=()=>{const whole=Number($('weightWholeSelect').value),fraction=Number($('weightFractionSelect').value);if(!Number.isInteger(whole)||whole<1||whole>5||!Number.isInteger(fraction)||fraction<0||fraction>9){showToast('Selecciona un peso válido');return;}const value=whole+fraction/10;addRecord('weight',{weightKg:value});};
+$('refreshHistory').onclick=()=>loadCloudRecords();
+function playAlarm(){try{const ctx=new (window.AudioContext||window.webkitAudioContext)();[0,1,2].forEach(i=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type='sine';osc.frequency.value=i===1?880:660;gain.gain.setValueAtTime(.0001,ctx.currentTime+i*.42);gain.gain.exponentialRampToValueAtTime(.22,ctx.currentTime+i*.42+.03);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.42+.32);osc.connect(gain);gain.connect(ctx.destination);osc.start(ctx.currentTime+i*.42);osc.stop(ctx.currentTime+i*.42+.34);});setTimeout(()=>ctx.close(),2200);}catch(e){console.warn('Audio no disponible',e);}}
+function reminderInfo(){const last=latestOf(['bottle','breast']);if(!last)return null;const nextType=last.type==='breast'?'bottle':'breast';const due=new Date(eventDate(last).getTime()+2*60*60*1000);return {last,nextType,due};}
+function updateReminderStatus(){const info=reminderInfo();const el=$('reminderStatus');if(el){el.textContent=info?`Próxima referencia: ${info.nextType==='breast'?'pecho':'biberón'} · ${fmtTime(info.due)}`:'Registra la primera toma para activar los recordatorios.';}}
+function checkReminder(){const info=reminderInfo();if(!info)return;const key=info.last.id+':'+info.nextType;if(Date.now()>=info.due.getTime()&&reminderShownFor!==key){reminderShownFor=key;localStorage.setItem('babyReminderShown',key);const emoji=info.nextType==='breast'?'🤱':'🍼';$('reminderEmoji').textContent=emoji;$('reminderTitle').textContent='¡Hora de la siguiente toma!';$('reminderDescription').textContent=info.nextType==='breast'?'Han pasado 2 horas desde la última toma. La referencia siguiente es ofrecer pecho.':'Han pasado 2 horas desde la última toma. La referencia siguiente es ofrecer biberón.';$('reminderModal').hidden=false;playAlarm();}}
+$('dismissReminder').onclick=()=>{$('reminderModal').hidden=true;};
+function updateClock(){const n=new Date();$('todayLabel').textContent=fmtDate(n);$('clock').textContent=fmtTime(n);refreshDateTimeLimits();checkReminder();}
+const savedReminder=localStorage.getItem('babyReminderShown');if(savedReminder)reminderShownFor=savedReminder;
+setCurrentDateTime();selectFeed(selectedFeed);updateOunceDisplay();updateClock();setInterval(updateClock,15000);render();if(API_URL)loadCloudRecords();

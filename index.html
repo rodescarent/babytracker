@@ -6,9 +6,6 @@
   <title>Control de la Bebé | Alimentación y Pañales</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
-
-<script src="sounds.js"></script>
-  
 <body>
   <div class="app-shell">
     <header class="topbar">
@@ -19,44 +16,46 @@
       <div class="datetime"><span>📅</span><strong id="todayLabel">—</strong><i></i><span>◷</span><strong id="clock">—</strong></div>
     </header>
     <main class="dashboard">
-      <section class="feed-form card">
-        <h2 class="form-title">🍼 &nbsp;Registrar toma</h2>
-        <div class="form-content">
-          <label class="section-label">Fecha y hora</label>
-          <div class="date-row">
-            <input id="feedDate" type="date" />
-            <input id="feedTime" type="time" />
-            <button id="useNow" class="now-btn" type="button">◉ Usar hora actual</button>
-          </div>
-          <label class="section-label">Alimentación</label>
-          <div class="feed-choice">
-            <button type="button" class="choice active" data-feed="bottle">🍼 &nbsp;Biberón</button>
-            <button type="button" class="choice" data-feed="breast">🤱 &nbsp;Pecho</button>
-          </div>
-          <div id="amountSection">
-            <label class="section-label">Cantidad de leche</label>
-            <div class="ounce-control ounce-picker" aria-label="Selector de cantidad de leche">
-              <label class="ounce-part whole-part" title="Seleccionar onzas enteras">
-                <select id="ounceWholeSelect" aria-label="Onzas enteras">
-                  <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
-                </select>
-                <span class="part-caption">oz enteras</span>
-              </label>
-              <span class="ounce-divider" aria-hidden="true">+</span>
-              <label class="ounce-part fraction-part" title="Seleccionar fracción de onza">
-                <select id="ounceFractionSelect" aria-label="Fracción de onza">
-                  <option value="0" selected>0</option><option value="1">¼</option><option value="2">½</option><option value="3">¾</option>
-                </select>
-                <span class="part-caption">fracción</span>
-              </label>
-              <span class="ounce-unit">oz</span>
+      <div class="left-column">
+        <section class="feed-form card">
+          <h2 class="form-title">🍼 &nbsp;Registrar toma</h2>
+          <div class="form-content">
+            <label class="section-label">Fecha y hora</label>
+            <div class="date-row">
+              <input id="feedDate" type="date" />
+              <input id="feedTime" type="time" />
+              <button id="useNow" class="now-btn" type="button">◉ Usar hora actual</button>
             </div>
-            <p class="ounce-help">Selecciona las onzas enteras y la fracción: 0, ¼, ½ o ¾</p>
+            <label class="section-label">Alimentación</label>
+            <div class="feed-choice">
+              <button type="button" class="choice active" data-feed="bottle">🍼 &nbsp;Biberón</button>
+              <button type="button" class="choice" data-feed="breast">🤱 &nbsp;Pecho</button>
+            </div>
+            <div id="amountSection">
+              <label class="section-label">Cantidad de leche</label>
+              <div class="ounce-control ounce-picker" aria-label="Selector de cantidad de leche">
+                <label class="ounce-part whole-part" title="Seleccionar onzas enteras">
+                  <select id="ounceWholeSelect" aria-label="Onzas enteras">
+                    <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
+                  </select>
+                  <span class="part-caption">oz enteras</span>
+                </label>
+                <span class="ounce-divider" aria-hidden="true">+</span>
+                <label class="ounce-part fraction-part" title="Seleccionar fracción de onza">
+                  <select id="ounceFractionSelect" aria-label="Fracción de onza">
+                    <option value="0" selected>0</option><option value="1">¼</option><option value="2">½</option><option value="3">¾</option>
+                  </select>
+                  <span class="part-caption">fracción</span>
+                </label>
+                <span class="ounce-unit">oz</span>
+              </div>
+            </div>
+            <button id="saveFeed" class="save-btn">✓ &nbsp;Guardar toma</button>
+            <p id="reminderStatus" class="small-note reminder-status">Registra la primera toma para activar los recordatorios.</p>
           </div>
-          <button id="saveFeed" class="save-btn">✓ &nbsp;Guardar toma</button>
-        </div>
-      </section>
-      <section class="right-column">
+        </section>
+      </div>
+      <div class="right-column">
         <section class="diaper-card card">
           <h2>🚼 &nbsp;Registro rápido de pañales</h2>
           <div class="diaper-actions">
@@ -64,27 +63,91 @@
             <button id="quickPoop" class="diaper-button poop-action"><span class="emoji">💩</span><span>Registrar<br>Popó</span></button>
           </div>
         </section>
-        <section class="summary card">
-          <h2>📊 &nbsp;Resumen de hoy</h2>
-          <div class="summary-list">
-            <div class="summary-row bottle"><span>🍼</span><label>Biberones</label><strong id="bottleCount">0</strong></div>
-            <div class="summary-row breast"><span>🤱</span><label>Tomas de pecho</label><strong id="breastCount">0</strong></div>
-            <div class="summary-row total"><span>🍼</span><label>Total de tomas</label><strong id="totalFeeds">0</strong></div>
-            <div class="summary-row ounces"><span>🥛</span><label>Cantidad de onzas</label><strong id="totalOunces">0 oz</strong></div>
-            <div class="summary-row pee"><span>💧</span><label>Pipí</label><strong id="peeCount">0</strong></div>
-            <div class="summary-row poop"><span>💩</span><label>Popó</label><strong id="poopCount">0</strong></div>
+        <section class="tracking-card sleep-card card">
+          <h2>😴 &nbsp;Registrar sueño</h2>
+          <label class="section-label">Duración del sueño</label>
+          <div class="ounce-control ounce-picker" aria-label="Selector de duración del sueño">
+            <label class="ounce-part whole-part" title="Seleccionar horas">
+              <select id="sleepHoursSelect" aria-label="Horas de sueño">
+                <option value="0">0</option><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+              </select>
+              <span class="part-caption">horas</span>
+            </label>
+            <span class="ounce-divider" aria-hidden="true">:</span>
+            <label class="ounce-part fraction-part" title="Seleccionar minutos">
+              <select id="sleepMinutesSelect" aria-label="Minutos de sueño">
+                <option value="0" selected>00</option><option value="10">10</option><option value="20">20</option><option value="30">30</option><option value="40">40</option><option value="50">50</option>
+              </select>
+              <span class="part-caption">minutos</span>
+            </label>
+            <span class="ounce-unit">h</span>
           </div>
+          <button id="saveSleep" class="save-btn secondary-save" type="button">✓ &nbsp;Guardar sueño</button>
         </section>
+        <section class="tracking-card weight-card card">
+          <h2>⚖️ &nbsp;Registrar peso</h2>
+          <label class="section-label">Peso de la bebé</label>
+          <div class="ounce-control ounce-picker" aria-label="Selector de peso">
+            <label class="ounce-part whole-part" title="Seleccionar kilogramos enteros">
+              <select id="weightWholeSelect" aria-label="Kilogramos enteros">
+                <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+              <span class="part-caption">kg enteros</span>
+            </label>
+            <span class="ounce-divider" aria-hidden="true">.</span>
+            <label class="ounce-part fraction-part" title="Seleccionar décimas de kilogramo">
+              <select id="weightFractionSelect" aria-label="Décimas de kilogramo">
+                <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+              </select>
+              <span class="part-caption">décimas</span>
+            </label>
+            <span class="ounce-unit">kg</span>
+          </div>
+          <button id="saveWeight" class="save-btn secondary-save" type="button">✓ &nbsp;Guardar peso</button>
+        </section>
+      </div>
+      <section class="summary card">
+        <h2>📊 &nbsp;Registro diario</h2>
+        <div class="summary-list">
+          <div class="summary-row bottle"><span>🍼</span><label>Biberones</label><strong id="bottleCount">0</strong></div>
+          <div class="summary-row breast"><span>🤱</span><label>Tomas de pecho</label><strong id="breastCount">0</strong></div>
+          <div class="summary-row total"><span>🍼</span><label>Total de tomas</label><strong id="totalFeeds">0</strong></div>
+          <div class="summary-row ounces"><span>🥛</span><label>Cantidad de onzas</label><strong id="totalOunces">0 oz</strong></div>
+          <div class="summary-row pee"><span>💧</span><label>Pipí</label><strong id="peeCount">0</strong></div>
+          <div class="summary-row poop"><span>💩</span><label>Popó</label><strong id="poopCount">0</strong></div>
+        </div>
       </section>
     </main>
     <section class="last-events card">
-      <h2>⏱️ &nbsp;Últimos registros</h2>
-      <div class="last-events-grid">
-        <div class="last-event feed-last"><span class="last-icon">🍼</span><div><label>Última toma</label><strong id="lastFeed">—</strong></div></div>
-        <div class="last-event pee-last"><span class="last-icon">💧</span><div><label>Último pipí</label><strong id="lastPee">—</strong></div></div>
-        <div class="last-event poop-last"><span class="last-icon">💩</span><div><label>Última popó</label><strong id="lastPoop">—</strong></div></div>
+      <h2>📋 &nbsp;Últimos registros</h2>
+      <div class="history-columns">
+        <div class="history-panel"><h3>🍼 Últimas 3 tomas</h3><div id="recentFeeds" class="recent-list">Sin registros</div></div>
+        <div class="history-panel"><h3>😴 Últimos 3 sueños</h3><div id="recentSleeps" class="recent-list">Sin registros</div></div>
+        <div class="history-panel"><h3>⚖️ Últimos 3 pesos</h3><div id="recentWeights" class="recent-list">Sin registros</div></div>
       </div>
     </section>
+    <section class="charts-section card">
+      <div class="sheet-heading"><div><h2>📈 &nbsp;Desarrollo del mes</h2><p id="chartMonthLabel" class="small-note">Evolución diaria de todo el mes.</p></div><button id="refreshHistory" class="now-btn" type="button">↻ Actualizar datos</button></div>
+      <div class="chart-legend" aria-label="Categorías de la gráfica">
+        <span class="legend-item"><i class="legend-dot legend-milk"></i>🍼 Onzas</span>
+        <span class="legend-item"><i class="legend-dot legend-pee"></i>💧 Pipí</span>
+        <span class="legend-item"><i class="legend-dot legend-poop"></i>💩 Popó</span>
+        <span class="legend-item"><i class="legend-dot legend-sleep"></i>😴 Sueño</span>
+        <span class="legend-item"><i class="legend-dot legend-weight"></i>⚖️ Peso</span>
+      </div>
+      <div id="monthlyChart" class="monthly-chart-viewport" role="region" aria-label="Gráfica mensual; desplaza horizontalmente para ver todos los días">
+        <div class="chart-empty">Cargando progreso…</div>
+      </div>
+      <p class="chart-footnote">Cada línea tiene su propia escala relativa para poder comparar las tendencias en una sola gráfica. Toca o pasa el cursor sobre los puntos para consultar el valor real de ese día. Las onzas corresponden a biberones; el peso solo aparece en los días con pesaje.</p>
+    </section>
+  </div>
+  <div id="reminderModal" class="reminder-overlay" hidden>
+    <div class="reminder-box" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+      <div class="reminder-emoji" id="reminderEmoji">🤱</div>
+      <h2 id="reminderTitle">Hora de alimentar</h2>
+      <p id="reminderDescription"></p>
+      <button id="dismissReminder" class="save-btn" type="button">Entendido</button>
+    </div>
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script>
