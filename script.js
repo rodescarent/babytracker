@@ -1,17 +1,20 @@
-const STORAGE_KEY = 'babyTrackerRecords_v2';
+const STORAGE_KEY = 'babyTrackerRecords_v3';
 const API_URL = (window.BABY_TRACKER_API_URL || '').trim();
 let records = [];
-try { records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (_) { records = []; }
+let babies = [];
+let currentUser = null;
+let sessionToken = localStorage.getItem('babyTrackerSession') || '';
+let activeBabyId = localStorage.getItem('babyTrackerActiveBaby') || '';
 let selectedFeed = 'bottle';
 let selectedQuarterOunces = 12;
 let reminderShownFor = '';
+let authMode = 'login';
 const $ = id => document.getElementById(id);
-
 function localDateTimeParts(date = new Date()) { const pad=n=>String(n).padStart(2,'0'); return {date:`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}`,time:`${pad(date.getHours())}:${pad(date.getMinutes())}`}; }
 function setCurrentDateTime(){const p=localDateTimeParts();$('feedDate').value=p.date;$('feedTime').value=p.time;refreshDateTimeLimits();}
-function saveLocal(){localStorage.setItem(STORAGE_KEY,JSON.stringify(records));}
+function saveLocal(){localStorage.setItem(STORAGE_KEY+':'+activeBabyId,JSON.stringify(records));}
 function saveRecords(){saveLocal();render();}
-function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function makeId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 function eventDate(r){return new Date(`${r.date}T${r.time||'12:00'}`)}
 function today(){return localDateTimeParts().date}
 function fmtTime(date){return date.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit',hour12:true});}
@@ -20,14 +23,20 @@ function formatOunces(q){const whole=Math.floor(q/4),fraction=q%4,fr=['','¼','�
 function formatSleepDuration(hours){const totalMinutes=Math.round(Number(hours||0)*60),h=Math.floor(totalMinutes/60),m=totalMinutes%60;return `${h} h${m?` ${m} min`:''}`;}
 function formatWeight(value){return Number(value||0).toFixed(3).replace(/0+$/,'').replace(/\.$/,'');}
 function showToast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
-function apiRequest(params){return new Promise((resolve,reject)=>{if(!API_URL){reject(new Error('Google Sheets no está conectado'));return;}const cb='babyTrackerJsonp_'+Date.now()+'_'+Math.random().toString(36).slice(2);const script=document.createElement('script');const timeout=setTimeout(()=>{cleanup();reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));},15000);function cleanup(){clearTimeout(timeout);delete window[cb];script.remove();}window[cb]=data=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data?.error||'Error de Google Sheets'));};script.onerror=()=>{cleanup();reject(new Error('No se pudo conectar con Google Sheets'));};const query=new URLSearchParams({...params,callback:cb});script.src=API_URL+(API_URL.includes('?')?'&':'?')+query.toString();document.head.appendChild(script);});}
-async function syncAdd(r){if(!API_URL)return;const params={action:'add',id:r.id,type:r.type,date:r.date,time:r.time||'12:00',ounces:r.ounces==null?'':r.ounces,durationHours:r.durationHours??'',weightKg:r.weightKg??''};await apiRequest(params);}
-async function loadCloudRecords(){if(!API_URL){render();return;}try{const response=await apiRequest({action:'get'});const cloudRecords=response.records||[];
-  if(cloudRecords.length===0&&records.length){showToast('Importando registros locales a Google Sheets…');for(const r of records){try{await syncAdd(r);}catch(e){console.warn(e);}}const reloaded=await apiRequest({action:'get'});records=reloaded.records||[];}
-  else records=cloudRecords;
-  saveLocal();render();showToast('Google Sheets sincronizado ☁️');
-}catch(e){showToast('Google Sheets: '+e.message+' · usando datos locales');render();}}
-async function addRecord(type,extra={}){const p=localDateTimeParts();const r={id:makeId(),type,date:p.date,time:p.time,...extra};records.push(r);saveRecords();showToast(type==='pee'?'Pipí registrado 💧':type==='poop'?'Popó registrada 💩':type==='sleep'?'Sueño registrado 😴':type==='weight'?'Peso registrado ⚖️':'Toma registrada 🍼');try{await syncAdd(r);}catch(e){if(API_URL)showToast('Guardado local; error al sincronizar ☁️');}}
+function apiRequest(params){return new Promise((resolve,reject)=>{if(!API_URL){reject(new Error('Google Sheets no está conectado'));return;}const cb='babyTrackerJsonp_'+Date.now()+'_'+Math.random().toString(36).slice(2);const script=document.createElement('script');const timeout=setTimeout(()=>{cleanup();reject(new Error('Tiempo de espera agotado al conectar con Google Sheets'));},20000);function cleanup(){clearTimeout(timeout);delete window[cb];script.remove();}window[cb]=data=>{cleanup();if(data&&data.ok)resolve(data);else reject(new Error(data?.error||'Error de Google Sheets'));};script.onerror=()=>{cleanup();reject(new Error('No se pudo conectar con Google Sheets'));};const query=new URLSearchParams({...params,callback:cb});script.src=API_URL+(API_URL.includes('?')?'&':'?')+query.toString();document.head.appendChild(script);});}
+async function passwordDigest(password){const bytes=new TextEncoder().encode(password);const hash=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+function setAuthMode(mode){authMode=mode;$('showLogin').classList.toggle('active',mode==='login');$('showRegister').classList.toggle('active',mode==='register');$('nameLabel').hidden=mode!=='register';$('authName').required=mode==='register';$('authPassword').autocomplete=mode==='register'?'new-password':'current-password';$('authSubmit').textContent=mode==='register'?'Crear cuenta':'Entrar';$('authMessage').textContent='';}
+function showApp(){ $('authScreen').hidden=true;$('appShell').hidden=false; }
+function showAuth(){ $('authScreen').hidden=false;$('appShell').hidden=true; }
+function loadLocalForBaby(){try{records=JSON.parse(localStorage.getItem(STORAGE_KEY+':'+activeBabyId)||'[]');}catch(_){records=[];}}
+async function authSubmit(e){e.preventDefault();const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value;const msg=$('authMessage');msg.textContent='Conectando…';try{const hash=await passwordDigest(password);let result;if(authMode==='register'){result=await apiRequest({action:'register',name:$('authName').value.trim(),email,passwordHash:hash});}else{result=await apiRequest({action:'login',email,passwordHash:hash});}sessionToken=result.token;currentUser=result.user;localStorage.setItem('babyTrackerSession',sessionToken);await refreshFamilyData();msg.textContent='';$('authPassword').value='';}catch(err){msg.textContent=err.message;}}
+async function refreshFamilyData(){const data=await apiRequest({action:'bootstrap',token:sessionToken});currentUser=data.user;babies=data.babies||[];if(!babies.length){showApp();$('babyModal').hidden=false;$('cancelBaby').hidden=true;return;}if(!babies.some(b=>b.id===activeBabyId))activeBabyId=babies[0].id;localStorage.setItem('babyTrackerActiveBaby',activeBabyId);$('babySelect').innerHTML=babies.map(b=>`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('');$('babySelect').value=activeBabyId;records=data.records||[];saveLocal();showApp();if(activeBabyId!==babies[0].id){await loadCloudRecords();}else render();}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function syncAdd(r){if(!API_URL)return;await apiRequest({action:'add',token:sessionToken,babyId:activeBabyId,id:r.id,type:r.type,date:r.date,time:r.time||'12:00',ounces:r.ounces==null?'':r.ounces,durationHours:r.durationHours??'',weightKg:r.weightKg??'',heightCm:r.heightCm??''});}
+async function loadCloudRecords(){if(!API_URL){render();return;}try{const response=await apiRequest({action:'records',token:sessionToken,babyId:activeBabyId});records=response.records||[];saveLocal();render();showToast('Datos sincronizados ☁️');}catch(e){showToast('Google Sheets: '+e.message);render();}}
+async function addRecord(type,extra={}){const p=localDateTimeParts();const r={id:makeId(),babyId:activeBabyId,type,date:p.date,time:p.time,...extra};records.push(r);saveRecords();showToast(type==='pee'?'Pipí registrado 💧':type==='poop'?'Popó registrada 💩':type==='sleep'?'Sueño registrado 😴':type==='weight'?'Peso registrado ⚖️':'Toma registrada 🍼');try{await syncAdd(r);}catch(e){showToast('Guardado local; no se pudo sincronizar: '+e.message);}}
+async function addBabySubmit(e){e.preventDefault();try{const b=await apiRequest({action:'addBaby',token:sessionToken,name:$('babyName').value.trim(),birthDate:$('babyBirth').value,sex:$('babySex').value,heightCm:$('babyHeight').value});$('babyModal').hidden=true;$('babyForm').reset();await refreshFamilyData();activeBabyId=b.baby.id;$('babySelect').value=activeBabyId;localStorage.setItem('babyTrackerActiveBaby',activeBabyId);await loadCloudRecords();}catch(err){showToast(err.message);}}
+async function logout(){try{await apiRequest({action:'logout',token:sessionToken});}catch(_){}sessionToken='';currentUser=null;localStorage.removeItem('babyTrackerSession');showAuth();}
 function sorted(type){const types=Array.isArray(type)?type:[type];return records.filter(r=>!type||types.includes(r.type)).sort((a,b)=>eventDate(b)-eventDate(a));}
 function latestOf(types){return records.filter(r=>types.includes(r.type)).sort((a,b)=>eventDate(b)-eventDate(a))[0]||null;}
 function formatLastEvent(record){if(!record)return 'Sin registros';const d=eventDate(record),time=fmtTime(d);return record.date===today()?time:`${time} · ${d.toLocaleDateString('es-CA',{day:'numeric',month:'short'})}`;}
@@ -98,7 +107,7 @@ function updateOuncesFromMenus(){let whole=Number($('ounceWholeSelect').value),f
 function refreshDateTimeLimits(){const p=localDateTimeParts(),di=$('feedDate'),ti=$('feedTime');di.max=p.date;if(di.value===p.date)ti.max=p.time;else ti.removeAttribute('max');}
 function isFutureDateTime(d,t){return !!d&&!!t&&new Date(`${d}T${t}`)>new Date();}
 $('useNow').onclick=setCurrentDateTime;document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>selectFeed(b.dataset.feed));$('ounceWholeSelect').onchange=updateOuncesFromMenus;$('ounceFractionSelect').onchange=updateOuncesFromMenus;$('feedDate').addEventListener('change',refreshDateTimeLimits);$('feedTime').addEventListener('change',refreshDateTimeLimits);
-$('saveFeed').onclick=async()=>{refreshDateTimeLimits();const d=$('feedDate').value,t=$('feedTime').value;if(!d||!t){showToast('Selecciona fecha y hora');return;}if(d>today()||isFutureDateTime(d,t)){showToast('No puedes seleccionar una fecha u hora futura');return;}const oz=selectedFeed==='bottle'?selectedQuarterOunces/4:null;const r={id:makeId(),type:selectedFeed,date:d,time:t,ounces:oz};records.push(r);saveRecords();showToast('Toma registrada 🍼');try{await syncAdd(r);}catch(e){if(API_URL)showToast('Guardado local; error al sincronizar ☁️');}setCurrentDateTime();};
+$('saveFeed').onclick=async()=>{refreshDateTimeLimits();const d=$('feedDate').value,t=$('feedTime').value;if(!d||!t){showToast('Selecciona fecha y hora');return;}if(d>today()||isFutureDateTime(d,t)){showToast('No puedes seleccionar una fecha u hora futura');return;}const oz=selectedFeed==='bottle'?selectedQuarterOunces/4:null;const r={id:makeId(),babyId:activeBabyId,type:selectedFeed,date:d,time:t,ounces:oz};records.push(r);saveRecords();showToast('Toma registrada 🍼');try{await syncAdd(r);}catch(e){showToast('Guardado local; error al sincronizar ☁️');}setCurrentDateTime();};
 $('quickPee').onclick=()=>addRecord('pee');$('quickPoop').onclick=()=>addRecord('poop');
 $('saveSleep').onclick=()=>{const hours=Number($('sleepHoursSelect').value),minutes=Number($('sleepMinutesSelect').value);const durationHours=hours+minutes/60;if(durationHours<=0){showToast('Selecciona una duración mayor que cero');return;}addRecord('sleep',{durationHours});};
 $('saveWeight').onclick=()=>{const whole=Number($('weightWholeSelect').value),fraction=Number($('weightFractionSelect').value);if(!Number.isInteger(whole)||whole<1||whole>5||!Number.isInteger(fraction)||fraction<0||fraction>9){showToast('Selecciona un peso válido');return;}const value=whole+fraction/10;addRecord('weight',{weightKg:value});};
@@ -110,4 +119,6 @@ function checkReminder(){const info=reminderInfo();if(!info)return;const key=inf
 $('dismissReminder').onclick=()=>{$('reminderModal').hidden=true;};
 function updateClock(){const n=new Date();$('todayLabel').textContent=fmtDate(n);$('clock').textContent=fmtTime(n);refreshDateTimeLimits();checkReminder();}
 const savedReminder=localStorage.getItem('babyReminderShown');if(savedReminder)reminderShownFor=savedReminder;
-setCurrentDateTime();selectFeed(selectedFeed);updateOunceDisplay();updateClock();setInterval(updateClock,15000);render();if(API_URL)loadCloudRecords();
+$('showLogin').onclick=()=>setAuthMode('login');$('showRegister').onclick=()=>setAuthMode('register');$('authForm').addEventListener('submit',authSubmit);$('addBabyBtn').onclick=()=>{$('cancelBaby').hidden=false;$('babyModal').hidden=false;};$('cancelBaby').onclick=()=>{$('babyModal').hidden=true;};$('babyForm').addEventListener('submit',addBabySubmit);$('babySelect').onchange=async e=>{activeBabyId=e.target.value;localStorage.setItem('babyTrackerActiveBaby',activeBabyId);await loadCloudRecords();};$('logoutBtn').onclick=logout;
+setAuthMode('login');setCurrentDateTime();selectFeed(selectedFeed);updateOunceDisplay();updateClock();setInterval(updateClock,15000);
+(async()=>{if(sessionToken){try{await refreshFamilyData();}catch(e){localStorage.removeItem('babyTrackerSession');sessionToken='';showAuth();}}else showAuth();})();

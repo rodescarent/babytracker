@@ -7,7 +7,20 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app-shell">
+  <section id="authScreen" class="auth-screen">
+    <div class="auth-card card">
+      <div class="auth-logo">👶🏻</div><h1>Control de la Bebé</h1>
+      <p>Tu espacio familiar para cuidar y seguir el desarrollo de tus bebés.</p>
+      <div class="auth-tabs"><button id="showLogin" class="auth-tab active" type="button">Iniciar sesión</button><button id="showRegister" class="auth-tab" type="button">Crear cuenta</button></div>
+      <form id="authForm">
+        <label id="nameLabel" class="auth-field" hidden>Nombre familiar<input id="authName" type="text" autocomplete="name" maxlength="60"></label>
+        <label class="auth-field">Correo electrónico<input id="authEmail" type="email" autocomplete="username" required maxlength="120"></label>
+        <label class="auth-field">Contraseña<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required maxlength="100"></label>
+        <button id="authSubmit" class="save-btn" type="submit">Entrar</button>
+      </form><p id="authMessage" class="auth-message" role="status"></p>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell" hidden>
     <header class="topbar">
       <div class="brand">
         <div class="baby-photo" aria-hidden="true">👶🏻</div>
@@ -15,6 +28,11 @@
       </div>
       <div class="datetime"><span>📅</span><strong id="todayLabel">—</strong><i></i><span>◷</span><strong id="clock">—</strong></div>
     </header>
+    <section class="family-toolbar card">
+      <div><label for="babySelect">Bebé activo</label><select id="babySelect"></select></div>
+      <button id="addBabyBtn" class="now-btn" type="button">＋ Añadir bebé</button>
+      <button id="logoutBtn" class="logout-btn" type="button">Cerrar sesión</button>
+    </section>
     <main class="dashboard">
       <div class="left-column">
         <section class="feed-form card">
@@ -141,6 +159,7 @@
       <p class="chart-footnote">Cada línea tiene su propia escala relativa para poder comparar las tendencias en una sola gráfica. Toca o pasa el cursor sobre los puntos para consultar el valor real de ese día. Las onzas corresponden a biberones; el peso solo aparece en los días con pesaje.</p>
     </section>
   </div>
+  <div id="babyModal" class="reminder-overlay" hidden><div class="reminder-box baby-dialog" role="dialog" aria-modal="true" aria-labelledby="babyModalTitle"><h2 id="babyModalTitle">Añadir bebé</h2><form id="babyForm"><label class="auth-field">Nombre<input id="babyName" required maxlength="60"></label><label class="auth-field">Fecha de nacimiento<input id="babyBirth" type="date" required></label><label class="auth-field">Sexo (opcional)<select id="babySex"><option value="">Prefiero no indicar</option><option value="female">Niña</option><option value="male">Niño</option><option value="other">Otro</option></select></label><label class="auth-field">Estatura al nacer (cm, opcional)<input id="babyHeight" type="number" min="20" max="70" step="0.1"></label><div class="dialog-actions"><button class="save-btn" type="submit">Guardar bebé</button><button id="cancelBaby" class="cancel-btn" type="button">Cancelar</button></div></form></div></div>
   <div id="reminderModal" class="reminder-overlay" hidden>
     <div class="reminder-box" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
       <div class="reminder-emoji" id="reminderEmoji">🤱</div>
@@ -151,6 +170,7 @@
   </div>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script>
+  <script src="sounds.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
