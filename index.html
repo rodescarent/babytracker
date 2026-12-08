@@ -123,6 +123,16 @@
           </div>
           <button id="saveWeight" class="save-btn secondary-save" type="button">✓ &nbsp;Guardar peso</button>
         </section>
+        <section class="tracking-card length-card card">
+          <h2>📏 &nbsp;Registrar longitud</h2>
+          <label class="section-label" for="lengthCmInput">Longitud del bebé</label>
+          <div class="length-input-wrap">
+            <input id="lengthCmInput" type="number" min="20" max="150" step="0.1" inputmode="decimal" placeholder="Ej. 52.5" />
+            <span>cm</span>
+          </div>
+          <button id="saveLength" class="save-btn secondary-save" type="button">✓ &nbsp;Guardar longitud</button>
+          <p class="small-note length-note">En menores de 2 años se registra la longitud acostado.</p>
+        </section>
       </div>
       <section class="summary card">
         <h2>📊 &nbsp;Registro diario</h2>
@@ -142,7 +152,27 @@
         <div class="history-panel"><h3>🍼 Últimas 3 tomas</h3><div id="recentFeeds" class="recent-list">Sin registros</div></div>
         <div class="history-panel"><h3>😴 Últimos 3 sueños</h3><div id="recentSleeps" class="recent-list">Sin registros</div></div>
         <div class="history-panel"><h3>⚖️ Últimos 3 pesos</h3><div id="recentWeights" class="recent-list">Sin registros</div></div>
+        <div class="history-panel"><h3>📏 Últimas 3 longitudes</h3><div id="recentLengths" class="recent-list">Sin registros</div></div>
       </div>
+    </section>
+
+    <section class="baby-ai-card card" id="babyAiCard">
+      <div class="baby-ai-heading">
+        <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
+        <div class="nina-badges"><span class="ai-local-badge">IA en la nube</span><span class="nina-source-badge">🌐 Fuentes oficiales en evaluaciones</span></div>
+      </div>
+      <div class="nina-intro"><strong>¿En qué te puedo ayudar hoy?</strong><span>Consulto los registros familiares disponibles y te ayudo a entenderlos paso a paso.</span></div>
+      <div class="nina-suggestions" aria-label="Preguntas sugeridas">
+        <button type="button" class="nina-chip" data-nina-prompt="Resume las últimas tomas y los intervalos de alimentación de mi bebé.">🍼 Alimentación</button>
+        <button type="button" class="nina-chip" data-nina-prompt="Ayúdame a entender los registros de sueño recientes de mi bebé.">😴 Sueño</button>
+        <button type="button" class="nina-chip" data-nina-prompt="¿Qué datos de crecimiento tengo registrados y cuáles me faltan?">📏 Crecimiento</button>
+        <button type="button" class="nina-chip" data-nina-prompt="¿Qué señales de desarrollo debería observar según la edad de mi bebé?">🌱 Desarrollo</button>
+      </div>
+      <div id="babyAiMessages" class="baby-ai-messages" aria-live="polite"><div class="ai-message assistant"><span class="nina-message-label">Nina</span>¡Hola! Soy Nina. Puedo ayudarte con alimentación, sueño, pañales, crecimiento, desarrollo y bienestar familiar. También puedo revisar los registros de todos los bebés de tu cuenta.</div></div>
+      <div class="baby-ai-actions"><div><strong>Seguimiento de tu bebé</strong><small>Revisa cambios, datos faltantes y próximos pasos.</small></div><button id="babyAiEvaluate" class="save-btn nina-evaluate" type="button">📈 Evaluar seguimiento</button></div>
+      <form id="babyAiForm" class="baby-ai-form"><textarea id="babyAiInput" rows="2" maxlength="700" placeholder="Escribe tu pregunta para Nina…" required></textarea><button id="babyAiSend" class="save-btn" type="submit">Enviar ➤</button></form>
+      <p class="baby-ai-disclaimer">Nina ofrece orientación educativa, no diagnósticos ni tratamientos. En las evaluaciones consulta primero fuentes oficiales (OMS, Canada.ca y CPS); si no encuentra información suficiente, lo indica y utiliza conocimientos generales. No calcula percentiles clínicos oficiales. Ante una urgencia, busca atención médica inmediatamente.</p>
+      <p id="babyAiStatus" class="baby-ai-status" role="status">Inicia sesión para conversar con Nina.</p>
     </section>
     <section class="charts-section card">
       <div class="sheet-heading"><div><h2>📈 &nbsp;Desarrollo del mes</h2><p id="chartMonthLabel" class="small-note">Evolución diaria de todo el mes.</p></div><button id="refreshHistory" class="now-btn" type="button">↻ Actualizar datos</button></div>
