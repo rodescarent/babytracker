@@ -593,3 +593,60 @@ button:disabled { opacity:.58; cursor:not-allowed; transform:none !important; }
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; }
 }
+
+/* Módulo de medicamentos */
+.medication-nav-btn { text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+.medication-dashboard-card { margin:20px 0; padding:20px 22px; }
+.medication-dashboard-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; }
+.medication-dashboard-heading h2,.medication-list-card h2,.medication-form-card h2 { margin:0; color:var(--ink); font-size:21px; }
+.medication-dashboard-heading p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+.medication-register-row { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:14px; }
+.medication-register-row .auth-field { margin:0; }
+.medication-register-row .save-btn { min-height:46px; }
+.medication-history-list { display:grid; gap:8px; margin-top:14px; }
+.medication-history-item { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:#fbfcff; }
+.medication-history-item span { color:var(--muted); font-size:12px; }
+.medication-shell { width:min(820px,100%); margin:0 auto; padding:24px 20px 42px; display:grid; gap:18px; }
+.medication-header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:22px 24px; }
+.medication-header h1 { margin:4px 0 5px; font-size:clamp(25px,4vw,34px); color:var(--ink); }
+.medication-header p { margin:0; color:var(--muted); font-size:14px; }
+.medication-kicker { color:var(--purple); font-size:11px; font-weight:900; letter-spacing:1.6px; }
+.medication-back { text-decoration:none; white-space:nowrap; }
+.medication-form-card,.medication-list-card { padding:22px 24px; }
+.medication-form-card h2,.medication-list-card h2 { margin-bottom:18px; }
+#medicationForm { display:grid; gap:14px; }
+#medicationForm .auth-field { display:grid; gap:7px; color:var(--ink); font-size:13px; font-weight:700; }
+#medicationForm input,#medicationForm select,.medication-register-row select { width:100%; min-height:44px; border:1px solid var(--line); border-radius:11px; padding:10px 12px; color:var(--ink); background:#fff; outline:none; }
+#medicationForm input:focus,#medicationForm select:focus,.medication-register-row select:focus { border-color:var(--purple); box-shadow:0 0 0 3px var(--purple-soft); }
+.dose-fieldset { margin:2px 0 0; padding:16px; border:1px solid var(--line); border-radius:15px; background:#fcfbff; }
+.dose-fieldset legend { padding:0 7px; color:var(--purple-dark); font-size:14px; font-weight:800; }
+.dose-grid { display:grid; grid-template-columns:1fr 1fr 1.25fr; gap:12px; }
+.dose-preview { margin:12px 0 0; color:var(--muted); font-size:13px; }
+.dose-preview strong { color:var(--purple-dark); }
+.medication-safety { margin:0; padding:12px 14px; border-radius:12px; background:var(--yellow-soft); color:#705819; font-size:12px; line-height:1.5; }
+.medication-actions { display:flex; gap:10px; }
+.medication-actions .save-btn,.medication-actions .cancel-btn { min-height:45px; }
+.medication-list-card .small-note { margin:-10px 0 15px; }
+.medication-list { display:grid; gap:10px; }
+.medication-item { display:flex; align-items:center; justify-content:space-between; gap:15px; padding:14px; border:1px solid var(--line); border-radius:14px; background:#fff; }
+.medication-item strong { color:var(--ink); }
+.medication-item p { margin:4px 0; color:var(--muted); font-size:13px; }
+.medication-item span { color:var(--green); font-size:13px; font-weight:800; }
+.medication-item .cancel-btn { flex:0 0 auto; }
+.empty-state { margin:0; padding:15px; color:var(--muted); font-size:13px; text-align:center; }
+.medication-reminder-box .dialog-actions { display:flex; gap:10px; justify-content:center; }
+.medication-reminder-box .dialog-actions button { flex:1; }
+@media(max-width:650px) {
+  .medication-dashboard-heading,.medication-header { align-items:stretch; flex-direction:column; }
+  .medication-dashboard-heading .now-btn,.medication-back { width:100%; }
+  .medication-register-row { grid-template-columns:1fr; }
+  .dose-grid { grid-template-columns:1fr; }
+  .medication-shell { padding:12px 10px 28px; }
+  .medication-header,.medication-form-card,.medication-list-card { padding:17px; }
+  .medication-actions { flex-direction:column; }
+  .medication-item { align-items:flex-start; }
+  .medication-history-item { align-items:flex-start; flex-direction:column; gap:3px; }
+}
+
+.medication-heading-actions { display:flex; flex-wrap:wrap; gap:8px; }
+@media(max-width:650px){.medication-heading-actions{display:grid;grid-template-columns:1fr;width:100%;}}

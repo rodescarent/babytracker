@@ -30,6 +30,7 @@
     </header>
     <section class="family-toolbar card">
       <div><label for="babySelect">Bebé activo</label><select id="babySelect"></select></div>
+      <a class="now-btn medication-nav-btn" href="medicamentos.html">💊 Añadir medicamento</a>
       <button id="addBabyBtn" class="now-btn" type="button">＋ Añadir bebé</button>
       <button id="logoutBtn" class="logout-btn" type="button">Cerrar sesión</button>
     </section>
@@ -156,6 +157,13 @@
       </div>
     </section>
 
+    <section class="medication-dashboard-card card" id="medicationDashboard">
+      <div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button><a class="now-btn" href="medicamentos.html">Gestionar medicamentos</a></div></div>
+      <div class="medication-register-row"><label class="auth-field">Medicamento<select id="administerMedicationSelect"><option value="">Cargando medicamentos…</option></select></label><button id="administerMedicationBtn" class="save-btn" type="button">✓ Administrado</button></div>
+      <p id="medicationReminderHint" class="small-note">Los avisos se calculan según la frecuencia registrada.</p>
+      <div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div>
+    </section>
+
     <section class="baby-ai-card card" id="babyAiCard">
       <div class="baby-ai-heading">
         <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
@@ -198,6 +206,7 @@
       <button id="dismissReminder" class="save-btn" type="button">Entendido</button>
     </div>
   </div>
+  <div id="medicationReminderModal" class="reminder-overlay" hidden><div class="reminder-box medication-reminder-box" role="dialog" aria-modal="true" aria-labelledby="medicationReminderTitle"><div class="reminder-emoji">💊</div><h2 id="medicationReminderTitle">Recordatorio de medicamento</h2><p id="medicationReminderDescription"></p><div class="dialog-actions"><button id="medicationReminderDone" class="save-btn" type="button">Registrar administrado</button><button id="medicationReminderClose" class="cancel-btn" type="button">Cerrar</button></div></div></div>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script>
   <script src="sounds.js"></script>
