@@ -7,7 +7,7 @@ const HEADERS = {
   Sesiones:['Token','ID_Usuario','Expira','Creado']
 };
 function doGet(e){let out;try{out=route_(e.parameter||{});}catch(err){out={ok:false,error:String(err.message||err)};}const cb=e.parameter&&e.parameter.callback;const json=JSON.stringify(out);if(cb)return ContentService.createTextOutput(cb+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);}
-function route_(p){const action=String(p.action||'').toLowerCase();if(action==='register')return register_(p);if(action==='login')return login_(p);if(action==='logout')return logout_(p);if(action==='bootstrap')return bootstrap_(p);if(action==='addbaby')return addBaby_(p);if(action==='records')return getRecords_(p);if(action==='add')return addRecord_(p);if(action==='medications')return getMedications_(p);if(action==='addmedication')return addMedication_(p);if(action==='deletemedication')return deleteMedication_(p);if(action==='chat')return chat_(p);throw new Error('Acción no reconocida');}
+function route_(p){const action=String(p.action||'').toLowerCase();if(action==='register')return register_(p);if(action==='login')return login_(p);if(action==='logout')return logout_(p);if(action==='bootstrap')return bootstrap_(p);if(action==='addbaby')return addBaby_(p);if(action==='records')return getRecords_(p);if(action==='add')return addRecord_(p);if(action==='medications')return getMedications_(p);if(action==='addmedication')return addMedication_(p);if(action==='deletemedication')return deleteMedication_(p);if(action==='cleardata')return clearUserData_(p);if(action==='deleteaccount')return deleteAccount_(p);if(action==='chat')return chat_(p);throw new Error('Acción no reconocida');}
 function ss_(){return SpreadsheetApp.getActiveSpreadsheet();}
 function sheet_(name){const ss=ss_();let sh=ss.getSheetByName(name);if(!sh){sh=ss.insertSheet(name);sh.appendRow(HEADERS[name]);}else if(sh.getLastRow()===0)sh.appendRow(HEADERS[name]);return sh;}
 function rows_(name){const sh=sheet_(name),n=sh.getLastRow();return n<2?[]:sh.getRange(2,1,n-1,sh.getLastColumn()).getValues();}
@@ -18,6 +18,53 @@ function login_(p){const email=String(p.email||'').trim().toLowerCase(),hash=Str
 function createSession_(userId){const token=uuid_()+uuid_().replace(/-/g,'');sheet_(SHEETS.SESSIONS).appendRow([token,userId,new Date(Date.now()+7*24*3600*1000),new Date()]);return token;}
 function userFor_(token){if(!token)throw new Error('Sesión no válida. Inicia sesión.');const rows=rows_(SHEETS.SESSIONS),now=Date.now();for(let i=rows.length-1;i>=0;i--){if(String(rows[i][0])===String(token)&&new Date(rows[i][2]).getTime()>now){const u=rows_(SHEETS.USERS).find(x=>String(x[0])===String(rows[i][1])&&String(x[5])==='Activo');if(u)return {id:String(u[0]),name:String(u[1]),email:String(u[2])};}}throw new Error('La sesión expiró. Inicia sesión nuevamente.');}
 function logout_(p){const sh=sheet_(SHEETS.SESSIONS),u=userFor_(p.token),data=sh.getDataRange().getValues();for(let i=1;i<data.length;i++)if(String(data[i][0])===String(p.token)&&String(data[i][1])===u.id)sh.getRange(i+1,3).setValue(new Date(0));return {ok:true};}
+
+function deleteUserRows_(sheetName,userId,userIdColumn){
+  const sh=sheet_(sheetName),last=sh.getLastRow();
+  if(last<2)return 0;
+  const values=sh.getRange(2,userIdColumn,last-1,1).getValues();
+  let removed=0;
+  for(let i=values.length-1;i>=0;i--){
+    if(String(values[i][0])===String(userId)){
+      sh.deleteRow(i+2);
+      removed++;
+    }
+  }
+  return removed;
+}
+function clearUserData_(p){
+  if(String(p.confirmation||'')!=='BORRAR DATOS')throw new Error('Confirmación incorrecta. No se borró ningún dato.');
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try{
+    const u=userFor_(p.token),userId=u.id;
+    const removed={
+      records:deleteUserRows_(SHEETS.RECORDS,userId,2),
+      medicines:deleteUserRows_(SHEETS.MEDICINES,userId,1),
+      babies:deleteUserRows_(SHEETS.BABIES,userId,2)
+    };
+    // Keep the current session so the account owner can create new baby profiles.
+    const sh=sheet_(SHEETS.SESSIONS),data=sh.getDataRange().getValues();
+    for(let i=data.length-1;i>=1;i--){
+      if(String(data[i][1])===userId&&String(data[i][0])!==String(p.token))sh.deleteRow(i+1);
+    }
+    return {ok:true,action:'cleardata',removed,accountRetained:true};
+  }finally{lock.releaseLock();}
+}
+function deleteAccount_(p){
+  if(String(p.confirmation||'')!=='ELIMINAR CUENTA')throw new Error('Confirmación incorrecta. No se eliminó la cuenta.');
+  const lock=LockService.getScriptLock();lock.waitLock(30000);
+  try{
+    const u=userFor_(p.token),userId=u.id;
+    const removed={
+      records:deleteUserRows_(SHEETS.RECORDS,userId,2),
+      medicines:deleteUserRows_(SHEETS.MEDICINES,userId,1),
+      babies:deleteUserRows_(SHEETS.BABIES,userId,2),
+      sessions:deleteUserRows_(SHEETS.SESSIONS,userId,2),
+      users:deleteUserRows_(SHEETS.USERS,userId,1)
+    };
+    return {ok:true,action:'deleteaccount',removed,accountDeleted:true};
+  }finally{lock.releaseLock();}
+}
 function ownedBaby_(babyId,userId){const b=rows_(SHEETS.BABIES).find(r=>String(r[0])===String(babyId)&&String(r[1])===String(userId)&&String(r[7])==='Activo');if(!b)throw new Error('No tienes acceso a este perfil de bebé.');return {id:String(b[0]),name:String(b[2]),birthDate:dateString_(b[3]),sex:String(b[4]||''),heightCm:b[5]||''};}
 function bootstrap_(p){const u=userFor_(p.token);const babies=rows_(SHEETS.BABIES).filter(r=>String(r[1])===u.id&&String(r[7])==='Activo').map(r=>({id:String(r[0]),name:String(r[2]),birthDate:dateString_(r[3]),sex:String(r[4]||''),heightCm:r[5]||''}));const first=babies.length?getRecordsFor_(u.id,babies[0].id):[];return {ok:true,user:u,babies,records:first};}
 function addBaby_(p){const u=userFor_(p.token),name=String(p.name||'').trim(),birth=String(p.birthDate||'');if(name.length<1)throw new Error('Escribe el nombre del bebé.');if(!/^\d{4}-\d{2}-\d{2}$/.test(birth)||birth>Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd'))throw new Error('Fecha de nacimiento inválida.');const h=p.heightCm===''?'':Number(p.heightCm);if(h!==''&&(!isFinite(h)||h<20||h>70))throw new Error('Estatura inválida.');const id=uuid_();sheet_(SHEETS.BABIES).appendRow([id,u.id,name,birth,String(p.sex||''),h,new Date(),'Activo']);return {ok:true,baby:{id,name,birthDate:birth,sex:p.sex||'',heightCm:h}};}
@@ -119,7 +166,7 @@ function chat_(p){
       method:'post',
       contentType:'application/json',
       headers:{Authorization:'Bearer '+apiKey},
-      payload:JSON.stringify((()=>{const payload={model,messages,temperature:0.2,max_tokens:1400,citation_options:'enabled'};if(webSearch){payload.tools=[{type:'browser_search'}];payload.tool_choice='required';payload.search_settings={include_domains:['who.int','canada.ca','cps.ca']};}return payload;})()),
+      payload:JSON.stringify((()=>{const payload={model,messages,temperature:0.2,max_tokens:1400};if(webSearch){payload.tools=[{type:'browser_search'}];payload.tool_choice='required';payload.search_settings={include_domains:['who.int','canada.ca','cps.ca']};}return payload;})()),
       muteHttpExceptions:true
     });
   }catch(err){

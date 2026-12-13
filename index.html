@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de la Bebé | Alimentación y Pañales</title>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261210-separated-pages" />
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -22,17 +22,30 @@
   </section>
   <div class="app-shell" id="appShell" hidden>
     <header class="topbar">
+      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="appDrawer">☰</button>
       <div class="brand">
         <div class="baby-photo" aria-hidden="true">👶🏻</div>
         <div><h1>Control de la Bebé <span class="heart">♡</span></h1><p>Registro de alimentación y pañales</p></div>
       </div>
       <div class="datetime"><span>📅</span><strong id="todayLabel">—</strong><i></i><span>◷</span><strong id="clock">—</strong></div>
     </header>
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="appDrawer" class="app-drawer" aria-label="Menú principal" aria-hidden="true" inert>
+      <div class="drawer-heading"><strong>Baby Tracker</strong><button id="menuClose" type="button" aria-label="Cerrar menú">×</button></div>
+      <nav class="drawer-nav">
+        <a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a>
+        <a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a>
+        <a href="ultimos-registros.html">📋 <span>Últimos registros</span></a>
+        <a href="medicamento.html">💊 <span>Añadir medicamentos</span></a>
+        <a href="desarrollo-mes.html">📈 <span>Desarrollo del mes</span></a>
+        <button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
+      </nav>
+    </aside>
     <section class="family-toolbar card">
       <div><label for="babySelect">Bebé activo</label><select id="babySelect"></select></div>
-      <a class="now-btn medication-nav-btn" href="medicamentos.html">💊 Añadir medicamento</a>
-      <button id="addBabyBtn" class="now-btn" type="button">＋ Añadir bebé</button>
-      <button id="logoutBtn" class="logout-btn" type="button">Cerrar sesión</button>
+      <button id="addBabyBtn" type="button" hidden></button>
+      <button id="accountPrivacyBtn" type="button" hidden></button>
+      <button id="logoutBtn" type="button" hidden></button>
     </section>
     <main class="dashboard">
       <div class="left-column">
@@ -147,7 +160,7 @@
         </div>
       </section>
     </main>
-    <section class="last-events card">
+    <section id="lastEvents" class="last-events card">
       <h2>📋 &nbsp;Últimos registros</h2>
       <div class="history-columns">
         <div class="history-panel"><h3>🍼 Últimas 3 tomas</h3><div id="recentFeeds" class="recent-list">Sin registros</div></div>
@@ -158,8 +171,8 @@
     </section>
 
     <section class="medication-dashboard-card card" id="medicationDashboard">
-      <div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button><a class="now-btn" href="medicamentos.html">Gestionar medicamentos</a></div></div>
-      <div class="medication-register-row"><label class="auth-field">Medicamento<select id="administerMedicationSelect"><option value="">Cargando medicamentos…</option></select></label><button id="administerMedicationBtn" class="save-btn" type="button">✓ Administrado</button></div>
+      <div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button></div></div>
+      <div class="medication-register-row"><button id="openMedicationPicker" class="save-btn medication-give-btn" type="button">💊 Registrar medicamento administrado</button></div>
       <p id="medicationReminderHint" class="small-note">Los avisos se calculan según la frecuencia registrada.</p>
       <div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div>
     </section>
@@ -167,22 +180,14 @@
     <section class="baby-ai-card card" id="babyAiCard">
       <div class="baby-ai-heading">
         <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
-        <div class="nina-badges"><span class="ai-local-badge">IA en la nube</span><span class="nina-source-badge">🌐 Fuentes oficiales en evaluaciones</span></div>
-      </div>
-      <div class="nina-intro"><strong>¿En qué te puedo ayudar hoy?</strong><span>Consulto los registros familiares disponibles y te ayudo a entenderlos paso a paso.</span></div>
-      <div class="nina-suggestions" aria-label="Preguntas sugeridas">
-        <button type="button" class="nina-chip" data-nina-prompt="Resume las últimas tomas y los intervalos de alimentación de mi bebé.">🍼 Alimentación</button>
-        <button type="button" class="nina-chip" data-nina-prompt="Ayúdame a entender los registros de sueño recientes de mi bebé.">😴 Sueño</button>
-        <button type="button" class="nina-chip" data-nina-prompt="¿Qué datos de crecimiento tengo registrados y cuáles me faltan?">📏 Crecimiento</button>
-        <button type="button" class="nina-chip" data-nina-prompt="¿Qué señales de desarrollo debería observar según la edad de mi bebé?">🌱 Desarrollo</button>
       </div>
       <div id="babyAiMessages" class="baby-ai-messages" aria-live="polite"><div class="ai-message assistant"><span class="nina-message-label">Nina</span>¡Hola! Soy Nina. Puedo ayudarte con alimentación, sueño, pañales, crecimiento, desarrollo y bienestar familiar. También puedo revisar los registros de todos los bebés de tu cuenta.</div></div>
       <div class="baby-ai-actions"><div><strong>Seguimiento de tu bebé</strong><small>Revisa cambios, datos faltantes y próximos pasos.</small></div><button id="babyAiEvaluate" class="save-btn nina-evaluate" type="button">📈 Evaluar seguimiento</button></div>
-      <form id="babyAiForm" class="baby-ai-form"><textarea id="babyAiInput" rows="2" maxlength="700" placeholder="Escribe tu pregunta para Nina…" required></textarea><button id="babyAiSend" class="save-btn" type="submit">Enviar ➤</button></form>
+      <form id="babyAiForm" class="baby-ai-form"><textarea id="babyAiInput" rows="2" maxlength="679" placeholder="Escribe tu pregunta para Nina…" required></textarea><button id="babyAiSend" class="save-btn" type="submit">Enviar ➤</button></form>
       <p class="baby-ai-disclaimer">Nina ofrece orientación educativa, no diagnósticos ni tratamientos. En las evaluaciones consulta primero fuentes oficiales (OMS, Canada.ca y CPS); si no encuentra información suficiente, lo indica y utiliza conocimientos generales. No calcula percentiles clínicos oficiales. Ante una urgencia, busca atención médica inmediatamente.</p>
       <p id="babyAiStatus" class="baby-ai-status" role="status">Inicia sesión para conversar con Nina.</p>
     </section>
-    <section class="charts-section card">
+    <section id="monthlyDevelopment" class="charts-section card">
       <div class="sheet-heading"><div><h2>📈 &nbsp;Desarrollo del mes</h2><p id="chartMonthLabel" class="small-note">Evolución diaria de todo el mes.</p></div><button id="refreshHistory" class="now-btn" type="button">↻ Actualizar datos</button></div>
       <div class="chart-legend" aria-label="Categorías de la gráfica">
         <span class="legend-item"><i class="legend-dot legend-milk"></i>🍼 Onzas</span>
@@ -197,6 +202,42 @@
       <p class="chart-footnote">Cada línea tiene su propia escala relativa para poder comparar las tendencias en una sola gráfica. Toca o pasa el cursor sobre los puntos para consultar el valor real de ese día. Las onzas corresponden a biberones; el peso solo aparece en los días con pesaje.</p>
     </section>
   </div>
+
+  <div id="accountPrivacyModal" class="reminder-overlay" hidden>
+    <div class="reminder-box privacy-dialog" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+      <button id="privacyModalClose" class="privacy-close" type="button" aria-label="Cerrar">×</button>
+      <div class="reminder-emoji">🔐</div>
+      <h2 id="privacyModalTitle">Cuenta y privacidad</h2>
+      <p class="privacy-intro">Puedes borrar solamente los datos de tu familia o eliminar tu cuenta completa.</p>
+      <div class="privacy-actions">
+        <section class="privacy-option">
+          <h3>🧹 Borrar solo mis datos</h3>
+          <p>Elimina todos los perfiles de bebés, registros, medicamentos e información familiar. Tu cuenta y correo seguirán existiendo para que puedas empezar de nuevo.</p>
+          <button id="chooseClearData" class="cancel-btn" type="button">Borrar mis datos</button>
+        </section>
+        <section class="privacy-option danger-option">
+          <h3>🗑️ Eliminar mi cuenta</h3>
+          <p>Elimina tu cuenta y automáticamente borra también todos los perfiles, registros, medicamentos y sesiones asociados.</p>
+          <button id="chooseDeleteAccount" class="danger-btn" type="button">Eliminar mi cuenta</button>
+        </section>
+      </div>
+      <div id="privacyConfirmPanel" class="privacy-confirm-panel" hidden>
+        <h3 id="privacyConfirmTitle">Confirmar eliminación</h3>
+        <p id="privacyConfirmWarning"></p>
+        <p class="privacy-irreversible">⚠️ Este proceso es irreversible. No podrás recuperar la información eliminada.</p>
+        <label class="auth-field" for="privacyConfirmInput">Escribe <strong id="privacyConfirmPhrase"></strong> para confirmar
+          <input id="privacyConfirmInput" type="text" autocomplete="off" spellcheck="false">
+        </label>
+        <p id="privacyConfirmStatus" class="auth-message" role="status"></p>
+        <div class="dialog-actions">
+          <button id="executePrivacyAction" class="danger-btn" type="button" disabled>Confirmar eliminación</button>
+          <button id="cancelPrivacyAction" class="cancel-btn" type="button">Cancelar</button>
+        </div>
+      </div>
+      <p id="privacyGeneralStatus" class="auth-message" role="status"></p>
+    </div>
+  </div>
+
   <div id="babyModal" class="reminder-overlay" hidden><div class="reminder-box baby-dialog" role="dialog" aria-modal="true" aria-labelledby="babyModalTitle"><h2 id="babyModalTitle">Añadir bebé</h2><form id="babyForm"><label class="auth-field">Nombre<input id="babyName" required maxlength="60"></label><label class="auth-field">Fecha de nacimiento<input id="babyBirth" type="date" required></label><label class="auth-field">Sexo (opcional)<select id="babySex"><option value="">Prefiero no indicar</option><option value="female">Niña</option><option value="male">Niño</option><option value="other">Otro</option></select></label><label class="auth-field">Estatura al nacer (cm, opcional)<input id="babyHeight" type="number" min="20" max="70" step="0.1"></label><div class="dialog-actions"><button class="save-btn" type="submit">Guardar bebé</button><button id="cancelBaby" class="cancel-btn" type="button">Cancelar</button></div></form></div></div>
   <div id="reminderModal" class="reminder-overlay" hidden>
     <div class="reminder-box" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
@@ -206,10 +247,20 @@
       <button id="dismissReminder" class="save-btn" type="button">Entendido</button>
     </div>
   </div>
+  <div id="medicationPickerModal" class="reminder-overlay" hidden>
+    <div class="reminder-box medication-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="medicationPickerTitle">
+      <div class="reminder-emoji">💊</div><h2 id="medicationPickerTitle">¿Qué medicamento administraste?</h2>
+      <label class="auth-field" for="administerMedicationSelect">Selecciona uno de los medicamentos registrados
+        <select id="administerMedicationSelect"><option value="">Cargando medicamentos…</option></select>
+      </label>
+      <div class="dialog-actions"><button id="administerMedicationBtn" class="save-btn" type="button">✓ Confirmar administración</button><button id="closeMedicationPicker" class="cancel-btn" type="button">Cancelar</button></div>
+    </div>
+  </div>
   <div id="medicationReminderModal" class="reminder-overlay" hidden><div class="reminder-box medication-reminder-box" role="dialog" aria-modal="true" aria-labelledby="medicationReminderTitle"><div class="reminder-emoji">💊</div><h2 id="medicationReminderTitle">Recordatorio de medicamento</h2><p id="medicationReminderDescription"></p><div class="dialog-actions"><button id="medicationReminderDone" class="save-btn" type="button">Registrar administrado</button><button id="medicationReminderClose" class="cancel-btn" type="button">Cerrar</button></div></div></div>
   <div id="toast" class="toast" role="status"></div>
   <script src="config.js"></script>
+  <script src="translations.js?v=20261210-separated-pages"></script>
   <script src="sounds.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=20261210-separated-pages"></script>
 </body>
 </html>
