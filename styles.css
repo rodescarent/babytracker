@@ -727,3 +727,14 @@ body.page-view #babyModal .reminder-box{padding:24px;}
 body.page-view .app-shell{min-height:100vh;}
 body.page-view .family-toolbar{margin-bottom:14px;}
 @media(max-width:600px){.dedicated-page-heading{align-items:flex-start;flex-direction:column}.back-home-link{padding:8px 0}}
+
+/* Selección directa de medicamentos: lista visible, sin desplegable. */
+.medication-picker-instruction{margin:12px 0;color:var(--muted);font-size:14px;text-align:center;}
+.medication-choice-list{display:grid;gap:9px;max-height:min(48vh,360px);overflow-y:auto;margin:16px 0;padding:2px;}
+.medication-choice{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s;}
+.medication-choice:has(input:checked){border-color:var(--green);background:#eff8f2;box-shadow:0 0 0 2px #dcefe3;}
+.medication-choice input{width:19px;height:19px;accent-color:var(--green);flex:0 0 auto;}
+.medication-choice-copy{display:grid;gap:4px;min-width:0;}
+.medication-choice-copy strong{color:var(--ink);font-size:15px;}
+.medication-choice-copy small{color:var(--muted);font-size:13px;}
+.medication-picker-dialog .dialog-actions{margin-top:16px;}
