@@ -1,37 +1,55 @@
 (() => {
+  'use strict';
+
   const page = document.documentElement.dataset.page;
   if (!page) return;
+
   const $ = id => document.getElementById(id);
-  const showPage = () => {
+  const targets = {
+    baby: 'babyModal',
+    account: 'accountPrivacyModal',
+    history: 'lastEvents',
+    development: 'monthlyDevelopment'
+  };
+
+  function showDedicatedPage() {
     const app = $('appShell');
     if (!app || app.hidden) return;
-    const targets = {
-      account: 'accountPrivacyModal',
-      baby: 'babyModal',
-      history: 'lastEvents',
-      medication: 'medicationDashboard',
-      development: 'monthlyDevelopment'
-    };
-    const target = $(targets[page]);
-    if (page === 'account' || page === 'baby') {
+
+    const targetId = targets[page];
+    const target = targetId ? $(targetId) : null;
+    if (!target) {
+      console.error(`Baby Tracker: no se encontró el contenido de la página "${page}".`);
+      return;
+    }
+
+    document.body.classList.add('page-view', `page-${page}`);
+
+    if (page === 'baby' || page === 'account') {
       target.hidden = false;
       target.classList.add('dedicated-page-panel');
-      if (page === 'baby') $('cancelBaby')?.addEventListener('click', () => { location.href = 'index.html'; }, { once: true });
-      if (page === 'account') $('privacyModalClose')?.addEventListener('click', () => { location.href = 'index.html'; }, { once: true });
+
+      if (page === 'baby') {
+        $('cancelBaby')?.addEventListener('click', () => {
+          window.location.href = 'index.html';
+        }, { once: true });
+      } else {
+        $('privacyModalClose')?.addEventListener('click', () => {
+          window.location.href = 'index.html';
+        }, { once: true });
+      }
     }
-    if (page === 'medication') {
-      $('openMedicationPicker')?.addEventListener('click', () => {
-        const modal = $('medicationPickerModal');
-        if (modal) modal.hidden = false;
-      });
-    }
-    document.body.classList.add('page-view', `page-${page}`);
-    document.title = `Baby Tracker · ${document.querySelector('.dedicated-page-heading h2')?.textContent || ''}`;
-  };
-  const observer = new MutationObserver(showPage);
-  observer.observe($('appShell') || document.body, { attributes: true, attributeFilter: ['hidden'] });
-  showPage();
-  if (page === 'history' || page === 'development' || page === 'medication') {
-    window.addEventListener('babytracker:languagechange', showPage);
+
+    const heading = document.querySelector('.dedicated-page-heading h2');
+    if (heading) document.title = `Baby Tracker · ${heading.textContent.trim()}`;
   }
+
+  const app = $('appShell');
+  if (app) {
+    const observer = new MutationObserver(showDedicatedPage);
+    observer.observe(app, { attributes: true, attributeFilter: ['hidden'] });
+  }
+
+  showDedicatedPage();
+  window.addEventListener('babytracker:languagechange', showDedicatedPage);
 })();

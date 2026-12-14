@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de la Bebé | Alimentación y Pañales</title>
-  <link rel="stylesheet" href="styles.css?v=20261210-separated-pages" />
+  <link rel="stylesheet" href="styles.css?v=20261214-medication-quick" />
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -36,7 +36,7 @@
         <a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a>
         <a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a>
         <a href="ultimos-registros.html">📋 <span>Últimos registros</span></a>
-        <a href="registrar-medicamento.html">💊 <span>Añadir medicamentos</span></a>
+        <a href="medicamento.html">💊 <span>Añadir medicamentos</span></a>
         <a href="desarrollo-mes.html">📈 <span>Desarrollo del mes</span></a>
         <button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
       </nav>
@@ -94,6 +94,13 @@
           <div class="diaper-actions">
             <button id="quickPee" class="diaper-button pee-action"><span class="emoji">💧</span><span>Registrar<br>Pipí</span></button>
             <button id="quickPoop" class="diaper-button poop-action"><span class="emoji">💩</span><span>Registrar<br>Popó</span></button>
+          </div>
+        </section>
+        <section class="quick-medication-card card">
+          <h2>💊 &nbsp;Medicamento</h2>
+          <div class="quick-medication-content">
+            <p>Registra rápidamente cuando administres un medicamento ya añadido al perfil del bebé.</p>
+            <button id="quickMedicationRegister" class="save-btn quick-medication-btn" type="button">✓ &nbsp;Registrar administración</button>
           </div>
         </section>
         <section class="tracking-card sleep-card card">
@@ -181,14 +188,6 @@
     <section class="baby-ai-card card" id="babyAiCard">
       <div class="baby-ai-heading">
         <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
-        <div class="nina-badges"><span class="ai-local-badge">IA en la nube</span><span class="nina-source-badge">🌐 Fuentes oficiales en evaluaciones</span></div>
-      </div>
-      <div class="nina-intro"><strong>¿En qué te puedo ayudar hoy?</strong><span>Consulto los registros familiares disponibles y te ayudo a entenderlos paso a paso.</span></div>
-      <div class="nina-suggestions" aria-label="Preguntas sugeridas">
-        <button type="button" class="nina-chip" data-nina-prompt="Resume las últimas tomas y los intervalos de alimentación de mi bebé.">🍼 Alimentación</button>
-        <button type="button" class="nina-chip" data-nina-prompt="Ayúdame a entender los registros de sueño recientes de mi bebé.">😴 Sueño</button>
-        <button type="button" class="nina-chip" data-nina-prompt="¿Qué datos de crecimiento tengo registrados y cuáles me faltan?">📏 Crecimiento</button>
-        <button type="button" class="nina-chip" data-nina-prompt="¿Qué señales de desarrollo debería observar según la edad de mi bebé?">🌱 Desarrollo</button>
       </div>
       <div id="babyAiMessages" class="baby-ai-messages" aria-live="polite"><div class="ai-message assistant"><span class="nina-message-label">Nina</span>¡Hola! Soy Nina. Puedo ayudarte con alimentación, sueño, pañales, crecimiento, desarrollo y bienestar familiar. También puedo revisar los registros de todos los bebés de tu cuenta.</div></div>
       <div class="baby-ai-actions"><div><strong>Seguimiento de tu bebé</strong><small>Revisa cambios, datos faltantes y próximos pasos.</small></div><button id="babyAiEvaluate" class="save-btn nina-evaluate" type="button">📈 Evaluar seguimiento</button></div>
@@ -270,7 +269,7 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261210-separated-pages"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261210-separated-pages"></script>
-<script src="page-view.js?v=20261210-separated-pages"></script>
+  <script src="script.js?v=20261214-medication-quick"></script>
+  <script src="page-view.js?v=20261214-dedicated-pages"></script>
 </body>
 </html>
