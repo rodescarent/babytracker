@@ -12,6 +12,27 @@
     development: 'monthlyDevelopment'
   };
 
+  function renderRegisteredBabies() {
+    if (page !== 'baby') return;
+    const list = $('registeredBabiesList');
+    const selector = $('babySelect');
+    if (!list || !selector) return;
+
+    const options = Array.from(selector.options).filter(option => option.value);
+    if (!options.length) {
+      list.innerHTML = '<p class="empty-state">Todavía no hay bebés registrados.</p>';
+      return;
+    }
+
+    list.innerHTML = options.map(option => {
+      const isActive = option.value === selector.value;
+      const safeName = option.textContent.replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[char]);
+      return `<div class="recent-item baby-registered-item"><strong>${safeName}</strong>${isActive ? '<span class="baby-active-badge">Bebé activo</span>' : ''}</div>`;
+    }).join('');
+  }
+
   function showDedicatedPage() {
     const app = $('appShell');
     if (!app || app.hidden) return;
@@ -51,5 +72,14 @@
   }
 
   showDedicatedPage();
+  renderRegisteredBabies();
+
+  const babySelector = $('babySelect');
+  if (babySelector) {
+    babySelector.addEventListener('change', renderRegisteredBabies);
+    const babiesObserver = new MutationObserver(renderRegisteredBabies);
+    babiesObserver.observe(babySelector, { childList: true, subtree: true });
+  }
+
   window.addEventListener('babytracker:languagechange', showDedicatedPage);
 })();

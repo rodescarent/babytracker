@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de la Bebé | Alimentación y Pañales</title>
   <link rel="stylesheet" href="styles.css?v=20261214-medication-quick" />
+  <style>
+    .baby-registered-list{margin-top:24px;padding:18px;text-align:left;background:#fff;border:1px solid #e6eaf1;border-radius:16px}
+    .baby-registered-list h3{margin:0 0 6px;color:var(--ink,#30324e);font-size:18px}
+    .baby-registered-list .small-note{margin:0 0 12px}
+    .baby-registered-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid #edf0f5}
+    .baby-registered-item:last-child{border-bottom:0}
+    .baby-active-badge{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:#e8f6ee;color:#247447;font-size:12px;font-weight:700}
+  </style>
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -246,7 +254,13 @@
     </div>
   </div>
 
-  <div id="babyModal" class="reminder-overlay" hidden><div class="reminder-box baby-dialog" role="dialog" aria-modal="true" aria-labelledby="babyModalTitle"><h2 id="babyModalTitle">Añadir bebé</h2><form id="babyForm"><label class="auth-field">Nombre<input id="babyName" required maxlength="60"></label><label class="auth-field">Fecha de nacimiento<input id="babyBirth" type="date" required></label><label class="auth-field">Sexo (opcional)<select id="babySex"><option value="">Prefiero no indicar</option><option value="female">Niña</option><option value="male">Niño</option><option value="other">Otro</option></select></label><label class="auth-field">Estatura al nacer (cm, opcional)<input id="babyHeight" type="number" min="20" max="70" step="0.1"></label><div class="dialog-actions"><button class="save-btn" type="submit">Guardar bebé</button><button id="cancelBaby" class="cancel-btn" type="button">Cancelar</button></div></form></div></div>
+  <div id="babyModal" class="reminder-overlay" hidden><div class="reminder-box baby-dialog" role="dialog" aria-modal="true" aria-labelledby="babyModalTitle"><h2 id="babyModalTitle">Añadir bebé</h2><form id="babyForm"><label class="auth-field">Nombre<input id="babyName" required maxlength="60"></label><label class="auth-field">Fecha de nacimiento<input id="babyBirth" type="date" required></label><label class="auth-field">Sexo (opcional)<select id="babySex"><option value="">Prefiero no indicar</option><option value="female">Niña</option><option value="male">Niño</option><option value="other">Otro</option></select></label><label class="auth-field">Estatura al nacer (cm, opcional)<input id="babyHeight" type="number" min="20" max="70" step="0.1"></label><div class="dialog-actions"><button class="save-btn" type="submit">Guardar bebé</button><button id="cancelBaby" class="cancel-btn" type="button">Cancelar</button></div></form>
+      <section class="baby-registered-list card" aria-labelledby="registeredBabiesTitle">
+        <h3 id="registeredBabiesTitle">👶 Bebés registrados</h3>
+        <p class="small-note">Perfiles asociados a tu cuenta familiar.</p>
+        <div id="registeredBabiesList" class="recent-list" aria-live="polite"><p class="empty-state">Cargando perfiles…</p></div>
+      </section>
+    </div></div>
   <div id="reminderModal" class="reminder-overlay" hidden>
     <div class="reminder-box" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
       <div class="reminder-emoji" id="reminderEmoji">🤱</div>
