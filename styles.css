@@ -728,13 +728,120 @@ body.page-view .app-shell{min-height:100vh;}
 body.page-view .family-toolbar{margin-bottom:14px;}
 @media(max-width:600px){.dedicated-page-heading{align-items:flex-start;flex-direction:column}.back-home-link{padding:8px 0}}
 
-/* Selección directa de medicamentos: lista visible, sin desplegable. */
-.medication-picker-instruction{margin:12px 0;color:var(--muted);font-size:14px;text-align:center;}
-.medication-choice-list{display:grid;gap:9px;max-height:min(48vh,360px);overflow-y:auto;margin:16px 0;padding:2px;}
-.medication-choice{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-radius:13px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s;}
-.medication-choice:has(input:checked){border-color:var(--green);background:#eff8f2;box-shadow:0 0 0 2px #dcefe3;}
-.medication-choice input{width:19px;height:19px;accent-color:var(--green);flex:0 0 auto;}
-.medication-choice-copy{display:grid;gap:4px;min-width:0;}
-.medication-choice-copy strong{color:var(--ink);font-size:15px;}
-.medication-choice-copy small{color:var(--muted);font-size:13px;}
-.medication-picker-dialog .dialog-actions{margin-top:16px;}
+
+/* Nina: bandeja unificada de conversación, historial + escritura en un solo panel */
+.baby-ai-conversation {
+  display:flex;
+  flex-direction:column;
+  width:100%;
+  min-width:0;
+  height: min(590px, 68vh);
+  min-height:380px;
+  overflow:hidden;
+  border:1px solid #e4deee;
+  border-radius:20px;
+  background:#fff;
+  box-shadow:0 5px 20px rgba(60,45,88,.065);
+}
+.baby-ai-conversation .baby-ai-messages {
+  flex:1 1 auto;
+  width:100%;
+  height:auto;
+  min-height:0;
+  max-height:none;
+  padding:22px clamp(14px, 3vw, 28px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  border:0;
+  border-radius:0;
+  background:linear-gradient(180deg,#fff 0%,#fdfcff 100%);
+  box-shadow:none;
+}
+.baby-ai-conversation #babyAiForm.baby-ai-form {
+  flex:0 0 auto;
+  display:flex !important;
+  flex-flow:row nowrap !important;
+  align-items:flex-end !important;
+  gap:10px;
+  width:auto;
+  margin:0 14px 14px;
+  padding:9px 10px 9px 14px;
+  border:1px solid #e6e0ed;
+  border-radius:17px;
+  background:#f8f7fb;
+  box-shadow:0 2px 8px rgba(60,45,88,.045);
+}
+.baby-ai-conversation #babyAiForm #babyAiInput {
+  flex:1 1 auto !important;
+  width:0 !important;
+  min-width:0 !important;
+  min-height:42px;
+  height:42px;
+  max-height:130px;
+  margin:0;
+  padding:10px 2px;
+  resize:vertical;
+  border:0;
+  border-radius:8px;
+  outline:none;
+  background:transparent;
+  color:#302b3c;
+  font:inherit;
+  font-size:14px;
+  line-height:1.5;
+  box-shadow:none;
+}
+.baby-ai-conversation #babyAiForm #babyAiInput:focus {
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.baby-ai-conversation #babyAiForm #babyAiSend {
+  display:grid;
+  place-items:center;
+  flex:0 0 42px !important;
+  width:42px !important;
+  min-width:42px;
+  min-height:42px;
+  height:42px;
+  margin:0;
+  padding:0;
+  border-radius:13px;
+  background:linear-gradient(120deg,#8865c2,#6948a7);
+  font-size:20px;
+}
+.baby-ai-conversation #babyAiForm #babyAiSend:hover { filter:brightness(.96); }
+.baby-ai-disclaimer { margin-top:12px; }
+@media(max-width:700px) {
+  .baby-ai-conversation {
+    height:min(560px, 66vh);
+    min-height:340px;
+    border-radius:17px;
+  }
+  .baby-ai-conversation .baby-ai-messages {
+    height:auto;
+    min-height:0;
+    max-height:none;
+    padding:15px 12px;
+  }
+  .baby-ai-conversation #babyAiForm.baby-ai-form {
+    flex-flow:row nowrap !important;
+    align-items:flex-end !important;
+    gap:8px;
+    margin:0 9px 9px;
+    padding:8px 9px 8px 12px;
+  }
+  .baby-ai-conversation #babyAiForm #babyAiInput {
+    flex:1 1 auto !important;
+    width:0 !important;
+    min-height:42px;
+    height:42px;
+  }
+  .baby-ai-conversation #babyAiForm #babyAiSend {
+    flex:0 0 42px !important;
+    width:42px !important;
+    min-width:42px;
+    min-height:42px;
+    height:42px;
+  }
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de la Bebé | Alimentación y Pañales</title>
-  <link rel="stylesheet" href="styles.css?v=20261214-medication-simple-list" />
+  <link rel="stylesheet" href="styles.css?v=20261210-separated-pages" />
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -95,13 +95,6 @@
             <button id="quickPoop" class="diaper-button poop-action"><span class="emoji">💩</span><span>Registrar<br>Popó</span></button>
           </div>
         </section>
-        <section class="quick-medication-card card">
-          <h2>💊 &nbsp;Medicamento</h2>
-          <div class="quick-medication-content">
-            <p>Registra rápidamente cuando administres un medicamento ya añadido al perfil del bebé.</p>
-            <button id="quickMedicationRegister" class="save-btn quick-medication-btn" type="button">✓ &nbsp;Registrar administración</button>
-          </div>
-        </section>
         <section class="tracking-card sleep-card card">
           <h2>😴 &nbsp;Registrar sueño</h2>
           <label class="section-label">Duración del sueño</label>
@@ -188,10 +181,14 @@
       <div class="baby-ai-heading">
         <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
       </div>
-      <div id="babyAiMessages" class="baby-ai-messages" aria-live="polite"><div class="ai-message assistant"><span class="nina-message-label">Nina</span>¡Hola! Soy Nina. Puedo ayudarte con alimentación, sueño, pañales, crecimiento, desarrollo y bienestar familiar. También puedo revisar los registros de todos los bebés de tu cuenta.</div></div>
-      <div class="baby-ai-actions"><div><strong>Seguimiento de tu bebé</strong><small>Revisa cambios, datos faltantes y próximos pasos.</small></div><button id="babyAiEvaluate" class="save-btn nina-evaluate" type="button">📈 Evaluar seguimiento</button></div>
-      <form id="babyAiForm" class="baby-ai-form"><textarea id="babyAiInput" rows="2" maxlength="679" placeholder="Escribe tu pregunta para Nina…" required></textarea><button id="babyAiSend" class="save-btn" type="submit">Enviar ➤</button></form>
-      <p class="baby-ai-disclaimer">Nina ofrece orientación educativa, no diagnósticos ni tratamientos. En las evaluaciones consulta primero fuentes oficiales (OMS, Canada.ca y CPS); si no encuentra información suficiente, lo indica y utiliza conocimientos generales. No calcula percentiles clínicos oficiales. Ante una urgencia, busca atención médica inmediatamente.</p>
+      <div class="baby-ai-conversation">
+        <div id="babyAiMessages" class="baby-ai-messages" aria-live="polite"><div class="ai-message assistant"><span class="nina-message-label">Nina</span>¡Hola! Soy Nina. Puedo ayudarte con alimentación, sueño, pañales, crecimiento, desarrollo y bienestar familiar. También puedo revisar los registros de todos los bebés de tu cuenta.</div></div>
+        <form id="babyAiForm" class="baby-ai-form">
+          <textarea id="babyAiInput" rows="1" maxlength="679" placeholder="Escribe tu pregunta para Nina…" required></textarea>
+          <button id="babyAiSend" class="save-btn" type="submit" aria-label="Enviar mensaje">➤</button>
+        </form>
+      </div>
+      <p class="baby-ai-disclaimer">Nina ofrece orientación educativa, no diagnósticos ni tratamientos. No calcula percentiles clínicos oficiales. Ante una urgencia, busca atención médica inmediatamente.</p>
       <p id="babyAiStatus" class="baby-ai-status" role="status">Inicia sesión para conversar con Nina.</p>
     </section>
     <section id="monthlyDevelopment" class="charts-section card">
@@ -257,10 +254,10 @@
   <div id="medicationPickerModal" class="reminder-overlay" hidden>
     <div class="reminder-box medication-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="medicationPickerTitle">
       <div class="reminder-emoji">💊</div><h2 id="medicationPickerTitle">¿Qué medicamento administraste?</h2>
-      <p class="medication-picker-instruction">Selecciona el medicamento que acabas de administrar:</p>
-      <div id="medicationChoiceList" class="medication-choice-list" role="radiogroup" aria-label="Medicamentos registrados"></div>
-      <select id="administerMedicationSelect" aria-hidden="true" tabindex="-1" hidden><option value="">Selecciona un medicamento</option></select>
-      <div class="dialog-actions"><button id="administerMedicationBtn" class="save-btn" type="button" disabled>✓ Aceptar</button><button id="closeMedicationPicker" class="cancel-btn" type="button">Cancelar</button></div>
+      <label class="auth-field" for="administerMedicationSelect">Selecciona uno de los medicamentos registrados
+        <select id="administerMedicationSelect"><option value="">Cargando medicamentos…</option></select>
+      </label>
+      <div class="dialog-actions"><button id="administerMedicationBtn" class="save-btn" type="button">✓ Confirmar administración</button><button id="closeMedicationPicker" class="cancel-btn" type="button">Cancelar</button></div>
     </div>
   </div>
   <div id="medicationReminderModal" class="reminder-overlay" hidden><div class="reminder-box medication-reminder-box" role="dialog" aria-modal="true" aria-labelledby="medicationReminderTitle"><div class="reminder-emoji">💊</div><h2 id="medicationReminderTitle">Recordatorio de medicamento</h2><p id="medicationReminderDescription"></p><div class="dialog-actions"><button id="medicationReminderDone" class="save-btn" type="button">Registrar administrado</button><button id="medicationReminderClose" class="cancel-btn" type="button">Cerrar</button></div></div></div>
@@ -268,6 +265,6 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261210-separated-pages"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261214-medication-simple-list"></script>
+  <script src="script.js?v=20261210-separated-pages"></script>
 </body>
 </html>
