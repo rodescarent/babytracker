@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de la Bebé | Alimentación y Pañales</title>
-  <link rel="stylesheet" href="styles.css?v=20261210-separated-pages" />
+  <link rel="stylesheet" href="styles.css?v=20261215-quick-dashboard" />
 </head>
 <body>
   <section id="authScreen" class="auth-screen">
@@ -25,9 +25,9 @@
       <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="appDrawer">☰</button>
       <div class="brand">
         <div class="baby-photo" aria-hidden="true">👶🏻</div>
-        <div><h1>Control de la Bebé <span class="heart">♡</span></h1><p>Registro de alimentación y pañales</p></div>
+        <div><h1>Baby Tracker <span class="heart">♡</span></h1><p>Todo el cuidado de tu bebé, en un toque</p></div>
       </div>
-      <div class="datetime"><span>📅</span><strong id="todayLabel">—</strong><i></i><span>◷</span><strong id="clock">—</strong></div>
+      <button id="openNina" class="nina-top-button" type="button">🤖 Nina <small>Asistente IA</small></button><div class="datetime"><span>◷</span><strong id="clock">—</strong></div>
     </header>
     <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
     <aside id="appDrawer" class="app-drawer" aria-label="Menú principal" aria-hidden="true" inert>
@@ -42,11 +42,32 @@
       </nav>
     </aside>
     <section class="family-toolbar card">
-      <div><label for="babySelect">Bebé activo</label><select id="babySelect"></select></div>
+      <div class="baby-picker"><label for="babySelect">Bebé activo</label><select id="babySelect"></select></div>
+      <div class="entry-date-picker"><label for="entryDate">Fecha del registro</label><input id="entryDate" type="date"><input id="entryTime" type="time" aria-label="Hora del registro"><button id="entryNow" type="button" class="now-btn">Ahora</button></div>
       <button id="addBabyBtn" type="button" hidden></button>
       <button id="accountPrivacyBtn" type="button" hidden></button>
       <button id="logoutBtn" type="button" hidden></button>
     </section>
+    <main class="quick-dashboard" aria-label="Registro rápido">
+      <div class="quick-actions-grid">
+        <button class="quick-tile tile-pee" data-quick-action="pee" type="button"><span>💧</span><strong>Pipí</strong></button>
+        <button class="quick-tile tile-poop" data-quick-action="poop" type="button"><span>💩</span><strong>Popó</strong></button>
+        <button class="quick-tile tile-breast" data-quick-action="breast" type="button"><span>🤱</span><strong>Teta</strong></button>
+        <button class="quick-tile tile-bottle" data-quick-action="bottle" type="button"><span>🍼</span><strong>Biberón</strong></button>
+        <button class="quick-tile tile-medication" data-quick-action="medication" type="button"><span>💊</span><strong>Medicamento</strong></button>
+        <button class="quick-tile tile-sleep" data-quick-action="sleep" type="button"><span>🌙</span><strong>Sueño</strong></button>
+        <button class="quick-tile tile-weight" data-quick-action="weight" type="button"><span>⚖️</span><strong>Peso</strong></button>
+        <button class="quick-tile tile-height" data-quick-action="height" type="button"><span>📏</span><strong>Talla</strong></button>
+        <button class="quick-tile tile-vaccine" data-quick-action="vaccine" type="button"><span>💉</span><strong>Vacuna</strong></button>
+        <button class="quick-tile tile-event" data-quick-action="event" type="button"><span>📅</span><strong>Cita / Evento</strong></button>
+        <button class="quick-tile tile-note" data-quick-action="note" type="button"><span>📝</span><strong>Nota</strong></button>
+        <button class="quick-tile tile-follow" data-quick-action="follow" type="button"><span>📊</span><strong>Seguimiento</strong></button>
+      </div>
+      <section class="quick-lower-grid">
+        <section id="lastEvents" class="last-events card"><h2>🕘 Últimos registros</h2><div class="history-columns"><div class="history-panel"><h3>🍼 Últimas 3 tomas</h3><div id="recentFeeds" class="recent-list">Sin registros</div></div><div class="history-panel"><h3>😴 Últimos 3 sueños</h3><div id="recentSleeps" class="recent-list">Sin registros</div></div><div class="history-panel"><h3>⚖️ Últimos 3 pesos</h3><div id="recentWeights" class="recent-list">Sin registros</div></div><div class="history-panel"><h3>📏 Últimas 3 longitudes</h3><div id="recentLengths" class="recent-list">Sin registros</div></div></div></section>
+        <section class="upcoming-card card"><h2>🔔 Próximos recordatorios</h2><div id="quickReminderList"><p>Los recordatorios aparecerán aquí cuando estén programados.</p></div><p id="medicationReminderHint" class="small-note">Los avisos de medicamentos se calculan según la frecuencia registrada.</p></section>
+      </section>
+    </main>
     <main class="dashboard">
       <div class="left-column">
         <section class="feed-form card">
@@ -160,24 +181,16 @@
         </div>
       </section>
     </main>
-    <section id="lastEvents" class="last-events card">
-      <h2>📋 &nbsp;Últimos registros</h2>
-      <div class="history-columns">
-        <div class="history-panel"><h3>🍼 Últimas 3 tomas</h3><div id="recentFeeds" class="recent-list">Sin registros</div></div>
-        <div class="history-panel"><h3>😴 Últimos 3 sueños</h3><div id="recentSleeps" class="recent-list">Sin registros</div></div>
-        <div class="history-panel"><h3>⚖️ Últimos 3 pesos</h3><div id="recentWeights" class="recent-list">Sin registros</div></div>
-        <div class="history-panel"><h3>📏 Últimas 3 longitudes</h3><div id="recentLengths" class="recent-list">Sin registros</div></div>
-      </div>
-    </section>
+
 
     <section class="medication-dashboard-card card" id="medicationDashboard">
       <div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button></div></div>
       <div class="medication-register-row"><button id="openMedicationPicker" class="save-btn medication-give-btn" type="button">💊 Registrar medicamento administrado</button></div>
-      <p id="medicationReminderHint" class="small-note">Los avisos se calculan según la frecuencia registrada.</p>
+      <p id="medicationReminderHintLegacy" class="small-note">Los avisos se calculan según la frecuencia registrada.</p>
       <div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div>
     </section>
 
-    <section class="baby-ai-card card" id="babyAiCard">
+    <section class="baby-ai-card card" id="babyAiCard" aria-label="Chat con Nina">
       <div class="baby-ai-heading">
         <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
       </div>
@@ -265,6 +278,6 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261210-separated-pages"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261210-separated-pages"></script>
+  <script src="script.js?v=20261215-quick-dashboard"></script>
 </body>
 </html>
