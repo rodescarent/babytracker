@@ -1,0 +1,7 @@
+BABY TRACKER - MOSAICO VIOLETA + PAGINAS EXTERNAS
+
+Incluye los archivos principales y tres páginas nuevas: citas-eventos.html, nota.html y seguimiento.html.
+Los tres nuevos mosaicos abren sus respectivas páginas. Por ahora son páginas de presentación con botón para volver al inicio; no incluyen formularios ni guardado de datos, tal como se solicitó.
+
+Para publicar, sube los archivos del ZIP a la misma carpeta de GitHub Pages donde están index.html, styles.css y script.js. Conserva también los archivos de soporte existentes (config.js, translations.js y sounds.js) en esa carpeta.
+El script.js se conserva sin modificaciones.

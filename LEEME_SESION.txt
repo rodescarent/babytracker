@@ -1,0 +1,22 @@
+BABY TRACKER - CORRECCION DE SESION ENTRE PAGINAS
+
+Archivos incluidos:
+- index.html
+- script.js
+
+Instalacion:
+1. Haz una copia de seguridad de tu index.html y script.js actuales.
+2. Sustituye esos dos archivos en la misma carpeta de GitHub Pages.
+3. No reemplaces config.js, translations.js, sounds.js, styles.css ni Code.gs.
+4. Sube ambos archivos y espera a que GitHub Pages publique los cambios.
+
+Que cambia:
+- La sesion se conserva al navegar entre las paginas HTML del mismo sitio.
+- La app ya no elimina el token por cualquier fallo temporal de conexion.
+- Solo solicita iniciar sesion de nuevo cuando Apps Script responde que la sesion expiro o no es valida.
+- Guarda localmente una copia minima del perfil y la lista de bebes para poder mostrar el panel si falla temporalmente la conexion.
+- Cerrar sesion voluntariamente o eliminar la cuenta limpia el token y la copia local de perfil.
+
+No se modifican Apps Script, Google Sheets ni las paginas externas. Los enlaces actuales de volver al inicio pueden permanecer como estan.
+
+Validacion realizada: node --check script.js. No se ha realizado una prueba real en el navegador ni contra la hoja de calculo.
