@@ -22,24 +22,23 @@
   </section>
   <div class="app-shell" id="appShell" hidden>
     <header class="topbar violet-topbar">
-      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir ajustes" aria-expanded="false" aria-controls="appDrawer">⚙</button>
-      <div class="brand"><div class="baby-photo" aria-hidden="true">👣</div><div><h1>Baby Tracker <span class="heart">♡</span></h1><p>Cuidado y seguimiento familiar</p></div></div>
-      <section class="family-toolbar card" aria-label="Bebé activo"><div><label for="babySelect">Bebé</label><select id="babySelect"></select></div>
-        <button id="addBabyBtn" type="button" hidden></button><button id="accountPrivacyBtn" type="button" hidden></button><button id="logoutBtn" type="button" hidden></button>
-      </section>
-      <a class="nina-top-link" href="#babyAiCard" aria-label="Abrir chat con Nina"><span aria-hidden="true">✦</span><span>Nina</span></a>
+      <div class="brand"><div class="baby-photo" aria-hidden="true">👶</div><div><h1>Baby Tracker <span class="heart">♡</span></h1><p>Cuidado y seguimiento familiar</p></div></div>
+      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="appDrawer">☰</button>
     </header>
     <div class="date-entry-bar card">
       <div class="date-entry-label"><span class="date-icon">▦</span><span>Fecha y hora</span></div>
       <input id="feedDate" type="date" aria-label="Fecha del registro">
       <input id="feedTime" type="time" aria-label="Hora del registro">
       <button id="useNow" class="now-btn" type="button" aria-label="Usar fecha y hora actual">✎</button>
+      <section class="family-toolbar card" aria-label="Bebé activo"><div><label for="babySelect">Bebé</label><select id="babySelect"></select></div>
+        <button id="addBabyBtn" type="button" hidden></button><button id="accountPrivacyBtn" type="button" hidden></button><button id="logoutBtn" type="button" hidden></button>
+      </section>
     </div>
     <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
     <aside id="appDrawer" class="app-drawer" aria-label="Menú principal" aria-hidden="true" inert>
       <div class="drawer-heading"><strong>Baby Tracker</strong><button id="menuClose" type="button" aria-label="Cerrar menú">×</button></div>
       <nav class="drawer-nav">
-        <a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a><a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a><a href="ultimos-registros.html">📋 <span>Últimos registros</span></a><a href="medicamento.html">💊 <span>Añadir medicamentos</span></a><button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
+        <a href="#babyAiCard">✦ <span>Nina</span></a><a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a><a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a><a href="ultimos-registros.html">📋 <span>Últimos registros</span></a><a href="medicamento.html">💊 <span>Añadir medicamentos</span></a><button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
       </nav>
     </aside>
     <main class="quick-dashboard">
@@ -109,12 +108,11 @@
       </div>
       <p class="chart-footnote">Cada línea tiene su propia escala relativa para poder comparar las tendencias en una sola gráfica. Toca o pasa el cursor sobre los puntos para consultar el valor real de ese día. Las onzas corresponden a biberones; el peso solo aparece en los días con pesaje.</p>
     </section>
-    <nav class="bottom-nav" aria-label="Navegación inferior">
-      <a class="bottom-nav-item active" href="index.html"><span>⌂</span><strong>Inicio</strong></a>
-      <a class="bottom-nav-item" href="desarrollo-mes.html"><span>▥</span><strong>Gráficas</strong></a>
-      <a class="bottom-nav-item" href="citas-eventos.html"><span>▦</span><strong>Eventos</strong></a>
-      <a class="bottom-nav-item" href="cuenta-privacidad.html"><span>♙</span><strong>Perfil</strong></a>
-    </nav>
+    <form id="ninaQuickForm" class="nina-quick-bar" aria-label="Pregunta a Nina">
+      <div class="nina-quick-copy"><span class="nina-quick-spark" aria-hidden="true">✦</span><div><strong>Pregunta a Nina</strong><small>Tu IA compañera de Baby Tracker está aquí para ayudarte.</small></div></div>
+      <label class="nina-quick-input-wrap" for="ninaQuickInput"><span class="sr-only">Escribe tu pregunta para Nina</span><input id="ninaQuickInput" type="text" maxlength="679" placeholder="¿Qué te gustaría preguntarle a Nina?" autocomplete="off"></label>
+      <button id="ninaQuickSend" type="submit" aria-label="Enviar pregunta a Nina">➤</button>
+    </form>
   </div>
 
   <div id="accountPrivacyModal" class="reminder-overlay" hidden>

@@ -12,6 +12,20 @@
     .baby-registered-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid #edf0f5}
     .baby-registered-item:last-child{border-bottom:0}
     .baby-active-badge{flex:0 0 auto;padding:4px 9px;border-radius:999px;background:#e8f6ee;color:#247447;font-size:12px;font-weight:700}
+
+    /* Evita que la página dedicada reserve una pantalla completa vacía
+       antes del contenido principal. */
+    body.page-view.page-baby .app-shell {
+      min-height: 0 !important;
+      height: auto !important;
+      padding-top: 8px;
+    }
+    body.page-view.page-baby .topbar { margin-bottom: 7px; }
+    body.page-view.page-baby .family-toolbar { margin-bottom: 7px; }
+    body.page-view.page-baby .dedicated-page-heading {
+      margin: 0 0 8px;
+      padding: 2px 2px;
+    }
   </style>
 </head>
 <body>

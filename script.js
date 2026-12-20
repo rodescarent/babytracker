@@ -215,3 +215,6 @@ document.addEventListener('babytracker:languagechange',()=>{if(typeof render==='
 
 // Abrir/cerrar la bandeja de Nina desde el botón superior.
 document.querySelector('.nina-top-link')?.addEventListener('click',e=>{e.preventDefault();const card=$('babyAiCard');if(!card)return;card.classList.toggle('nina-open');if(card.classList.contains('nina-open')){card.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('babyAiInput')?.focus(),350);}});
+
+// Barra flotante inferior: abre la página completa de Nina y lleva la pregunta para enviarla allí.
+$('ninaQuickForm')?.addEventListener('submit',e=>{e.preventDefault();const quickInput=$('ninaQuickInput'),question=quickInput?.value.trim();if(!question)return;location.href='nina.html?q='+encodeURIComponent(question);});

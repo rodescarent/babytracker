@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nina | Baby Tracker</title>
+  <link rel="stylesheet" href="styles.css?v=20261220-nina-page">
+  <style>
+    body.nina-page{min-height:100vh;background:var(--page-bg,#f7f5fb)}
+    .nina-page-shell{width:min(920px,calc(100% - 28px));margin:24px auto 110px}
+    .nina-page-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .nina-page-brand{display:flex;align-items:center;gap:11px;color:inherit;text-decoration:none;font-weight:800;font-size:1.2rem}
+    .nina-page-brand .nina-avatar{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:#eee6ff;color:#7442c8;font-size:1.4rem}
+    .nina-home-btn{border:0;border-radius:12px;padding:11px 16px;background:#7040bd;color:white;font-weight:700;text-decoration:none;box-shadow:0 5px 14px #7040bd30}
+    .nina-page-card{padding:clamp(16px,3vw,28px);border-radius:22px}
+    .nina-page-intro{margin:0 0 18px;color:#716b7c;line-height:1.5}
+    .nina-page-messages{height:min(58vh,620px);min-height:300px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:15px;background:#faf9fd;border:1px solid #eee8f5;border-radius:16px}
+    .nina-page-messages .ai-message{max-width:88%;padding:12px 15px;border-radius:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+    .nina-page-messages .assistant{align-self:flex-start;background:#eee8fa;color:#342747;border-bottom-left-radius:5px}
+    .nina-page-messages .user{align-self:flex-end;background:#7040bd;color:white;border-bottom-right-radius:5px}
+    .nina-page-messages .error{background:#fff0f0;color:#922d2d}
+    .nina-page-form{display:flex;align-items:flex-end;gap:10px;margin-top:14px}
+    .nina-page-form textarea{flex:1;min-width:0;resize:vertical;min-height:52px;max-height:150px;border:1px solid #ded5eb;border-radius:14px;padding:14px;font:inherit;background:white}
+    .nina-page-form button{min-height:50px;padding:0 20px;border:0;border-radius:13px;background:#7040bd;color:white;font-weight:800}
+    .nina-page-form button:disabled{opacity:.6}
+    .nina-page-status{min-height:20px;margin:12px 2px 0;color:#777080;font-size:.88rem}
+    .nina-page-disclaimer{margin:16px 2px 0;color:#817b89;font-size:.8rem;line-height:1.5}
+    @media(max-width:520px){.nina-page-shell{margin-top:12px}.nina-page-top{align-items:flex-start}.nina-home-btn{padding:10px 12px;font-size:.88rem}.nina-page-messages{min-height:48vh;height:55vh}.nina-page-form button{padding:0 15px}}
+  </style>
+</head>
+<body class="nina-page">
+  <main class="nina-page-shell">
+    <header class="nina-page-top">
+      <a class="nina-page-brand" href="index.html"><span class="nina-avatar" aria-hidden="true">✦</span><span>Nina <small style="display:block;font-size:.72rem;font-weight:500;color:#817b89">Tu compañera de Baby Tracker</small></span></a>
+      <a class="nina-home-btn" href="index.html">← Volver al inicio</a>
+    </header>
+    <section class="nina-page-card card">
+      <h1 style="margin:0 0 7px">Conversa con Nina</h1>
+      <p class="nina-page-intro">Pregúntame sobre los registros, el cuidado de tu bebé, su desarrollo o el bienestar familiar. Estoy aquí para acompañarte.</p>
+      <div id="ninaPageMessages" class="nina-page-messages" aria-live="polite">
+        <div class="ai-message assistant">¡Hola! Soy Nina. Ya estoy aquí para ayudarte. ¿Qué te gustaría saber?</div>
+      </div>
+      <form id="ninaPageForm" class="nina-page-form">
+        <textarea id="ninaPageInput" rows="2" maxlength="679" placeholder="Escribe tu pregunta para Nina…" required></textarea>
+        <button id="ninaPageSend" type="submit" aria-label="Enviar mensaje">Enviar ➤</button>
+      </form>
+      <p id="ninaPageStatus" class="nina-page-status" role="status"></p>
+      <p class="nina-page-disclaimer">Nina ofrece orientación educativa, no diagnósticos ni tratamientos. Ante una urgencia, busca atención médica inmediatamente.</p>
+    </section>
+  </main>
+  <script src="config.js"></script>
+  <script src="translations.js"></script>
+  <script>
+    (()=>{
+      const apiUrl=(window.BABY_TRACKER_API_URL||'').trim();
+      const token=localStorage.getItem('babyTrackerSession')||'';
+      let babyId=localStorage.getItem('babyTrackerActiveBaby')||'';
+      let history=[];let busy=false;
+      const $=id=>document.getElementById(id);
+      const messages=$('ninaPageMessages'),input=$('ninaPageInput'),send=$('ninaPageSend'),status=$('ninaPageStatus');
+      function bubble(role,text,error=false){const el=document.createElement('div');el.className='ai-message '+role+(error?' error':'');el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;}
+      function request(params){return new Promise((resolve,reject)=>{if(!apiUrl){reject(new Error('Google Sheets no está conectado.'));return;}const cb='ninaPage_'+Date.now()+'_'+Math.random().toString(36).slice(2);const s=document.createElement('script');const timer=setTimeout(()=>{delete window[cb];s.remove();reject(new Error('Tiempo de espera agotado al conectar.'));},25000);function done(){clearTimeout(timer);delete window[cb];s.remove();}window[cb]=data=>{done();data?.ok?resolve(data):reject(new Error(data?.error||'No se pudo completar la solicitud.'));};s.onerror=()=>{done();reject(new Error('No se pudo conectar con Nina.'));};s.src=apiUrl+(apiUrl.includes('?')?'&':'?')+new URLSearchParams({...params,callback:cb});document.head.appendChild(s);});}
+      async function sendQuestion(question){if(busy||!question.trim())return;if(!token){location.replace('login.html?return=nina.html');return;}busy=true;send.disabled=true;input.value='';bubble('user',question);status.textContent='Nina está consultando los datos familiares…';const lang=window.BabyTrackerI18n?.language==='en'?'Answer in English. ':'Responde en español. ';try{const result=await request({action:'chat',token,babyId,message:lang+question,history:JSON.stringify(history.slice(-4)),webSearch:'false'});bubble('assistant',result.answer||'No recibí una respuesta.');history.push({role:'user',content:question},{role:'assistant',content:result.answer||''});history=history.slice(-4);status.textContent='Respuesta de Nina.';}catch(err){bubble('assistant','Nina no pudo conectarse: '+err.message,true);status.textContent='Puedes volver a intentarlo.';}finally{busy=false;send.disabled=false;input.focus();}}
+      async function init(){if(!token){location.replace('login.html?return=nina.html');return;}try{const data=await request({action:'bootstrap',token});const list=data.babies||[];if(!babyId||!list.some(b=>String(b.id)===String(babyId))){babyId=list[0]?.id||'';if(babyId)localStorage.setItem('babyTrackerActiveBaby',babyId);}status.textContent='Conectada a tu cuenta familiar.';}catch(err){status.textContent='No se pudo verificar la sesión: '+err.message;}}
+      $('ninaPageForm').addEventListener('submit',e=>{e.preventDefault();sendQuestion(input.value.trim());});
+      const initial=new URLSearchParams(location.search).get('q');
+      init().then(()=>{if(initial){input.value=initial;sendQuestion(initial);}});
+    })();
+  </script>
+</body>
+</html>

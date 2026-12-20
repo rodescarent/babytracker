@@ -131,7 +131,8 @@
       const wrap = document.createElement('div'); wrap.className='language-switch'; wrap.setAttribute('aria-label','Language selector');
       wrap.innerHTML = '<button type="button" data-lang="es">ES</button><span>|</span><button type="button" data-lang="en">EN</button>';
       wrap.addEventListener('click', e => { const b=e.target.closest('button[data-lang]'); if(!b)return; lang=b.dataset.lang;localStorage.setItem(KEY,lang);applyLanguage(); });
-      host.appendChild(wrap);
+      if (host.classList.contains('topbar')) host.insertBefore(wrap, host.querySelector('#menuToggle'));
+      else host.appendChild(wrap);
     });
   }
   window.BabyTrackerI18n = { get language(){return lang;}, setLanguage(value){if(value!=='es'&&value!=='en')return;lang=value;localStorage.setItem(KEY,lang);applyLanguage();}, t:tr, locale(){return lang==='en'?'en-CA':'es-CA';} };
