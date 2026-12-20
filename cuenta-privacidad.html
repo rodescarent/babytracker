@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css?v=20261214-medication-quick" />
 </head>
 <body>
-  <section id="authScreen" class="auth-screen">
+  <section id="authScreen" class="auth-screen" hidden>
     <div class="auth-card card">
       <div class="auth-logo">👶🏻</div><h1>Control de la Bebé</h1>
       <p>Tu espacio familiar para cuidar y seguir el desarrollo de tus bebés.</p>
@@ -233,8 +233,8 @@
         <h3 id="privacyConfirmTitle">Confirmar eliminación</h3>
         <p id="privacyConfirmWarning"></p>
         <p class="privacy-irreversible">⚠️ Este proceso es irreversible. No podrás recuperar la información eliminada.</p>
-        <label class="auth-field" for="privacyConfirmInput">Escribe <strong id="privacyConfirmPhrase"></strong> para confirmar
-          <input id="privacyConfirmInput" type="text" autocomplete="off" spellcheck="false">
+        <label class="auth-field" for="privacyPasswordInput">Introduce la contraseña de tu cuenta para confirmar
+          <input id="privacyPasswordInput" type="password" autocomplete="current-password" required maxlength="100">
         </label>
         <p id="privacyConfirmStatus" class="auth-message" role="status"></p>
         <div class="dialog-actions">
@@ -269,7 +269,7 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261210-separated-pages"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261214-medication-quick"></script>
+  <script src="script.js?v=20261220-safe-page-events-v3"></script>
   <script src="page-view.js?v=20261214-dedicated-pages"></script>
 </body>
 </html>

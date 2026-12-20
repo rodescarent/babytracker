@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión | Baby Tracker</title>
+  <link rel="stylesheet" href="styles.css?v=20261216-neon" />
+</head>
+<body>
+  <section id="authScreen" class="auth-screen" hidden>
+    <div class="auth-card card">
+      <div class="auth-logo">👶🏻</div><h1>Control de la Bebé</h1>
+      <p>Tu espacio familiar para cuidar y seguir el desarrollo de tus bebés.</p>
+      <div class="auth-tabs"><button id="showLogin" class="auth-tab active" type="button">Iniciar sesión</button><button id="showRegister" class="auth-tab" type="button">Crear cuenta</button></div>
+      <form id="authForm">
+        <label id="nameLabel" class="auth-field" hidden>Nombre familiar<input id="authName" type="text" autocomplete="name" maxlength="60"></label>
+        <label class="auth-field">Correo electrónico<input id="authEmail" type="email" autocomplete="username" required maxlength="120"></label>
+        <label class="auth-field">Contraseña<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required maxlength="100"></label>
+        <button id="authSubmit" class="save-btn" type="submit">Entrar</button>
+      </form><p id="authMessage" class="auth-message" role="status"></p>
+    </div>
+  </section>
+  <div class="app-shell" id="appShell" hidden>
+    <header class="topbar violet-topbar">
+      <button id="menuToggle" class="menu-toggle" type="button" aria-label="Abrir ajustes" aria-expanded="false" aria-controls="appDrawer">⚙</button>
+      <div class="brand"><div class="baby-photo" aria-hidden="true">👣</div><div><h1>Baby Tracker <span class="heart">♡</span></h1><p>Cuidado y seguimiento familiar</p></div></div>
+      <section class="family-toolbar card" aria-label="Bebé activo"><div><label for="babySelect">Bebé</label><select id="babySelect"></select></div>
+        <button id="addBabyBtn" type="button" hidden></button><button id="accountPrivacyBtn" type="button" hidden></button><button id="logoutBtn" type="button" hidden></button>
+      </section>
+      <a class="nina-top-link" href="#babyAiCard" aria-label="Abrir chat con Nina"><span aria-hidden="true">✦</span><span>Nina</span></a>
+    </header>
+    <div class="date-entry-bar card">
+      <div class="date-entry-label"><span class="date-icon">▦</span><span>Fecha y hora</span></div>
+      <input id="feedDate" type="date" aria-label="Fecha del registro">
+      <input id="feedTime" type="time" aria-label="Hora del registro">
+      <button id="useNow" class="now-btn" type="button" aria-label="Usar fecha y hora actual">✎</button>
+    </div>
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="appDrawer" class="app-drawer" aria-label="Menú principal" aria-hidden="true" inert>
+      <div class="drawer-heading"><strong>Baby Tracker</strong><button id="menuClose" type="button" aria-label="Cerrar menú">×</button></div>
+      <nav class="drawer-nav">
+        <a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a><a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a><a href="ultimos-registros.html">📋 <span>Últimos registros</span></a><a href="medicamento.html">💊 <span>Añadir medicamentos</span></a><a href="desarrollo-mes.html">📈 <span>Desarrollo del mes</span></a><button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
+      </nav>
+    </aside>
+    <main class="quick-dashboard">
+      <section class="quick-action-grid" aria-label="Registrar actividad">
+        <article class="quick-tile tile-pee"><div class="tile-icon">💧</div><div class="tile-label">Pipí</div><button id="quickPee" class="tile-hit" type="button" aria-label="Registrar pipí"></button></article>
+        <article class="quick-tile tile-poop"><div class="tile-icon">💩</div><div class="tile-label">Popó</div><button id="quickPoop" class="tile-hit" type="button" aria-label="Registrar popó"></button></article>
+        <article class="quick-tile tile-breast"><div class="tile-icon">🤱</div><div class="tile-label">Teta</div><button id="quickBreast" type="button" class="tile-hit" aria-label="Registrar toma de pecho"></button></article>
+        <article class="quick-tile tile-bottle"><div class="tile-icon">🍼</div><div class="tile-label">Biberón</div><button id="quickBottle" type="button" class="tile-hit" aria-label="Registrar biberón"></button></article>
+        <article class="quick-tile tile-medicine"><div class="tile-icon">💊</div><div class="tile-label">Medicamento</div><button id="openMedicationPicker" class="tile-hit" type="button" aria-label="Registrar medicamento"></button></article>
+        <article class="quick-tile tile-sleep"><div class="tile-icon">🌙</div><div class="tile-label">Sueño</div><div class="legacy-tile-controls"><select id="sleepHoursSelect" aria-label="Horas de sueño"><option value="0">0 h</option><option value="1">1 h</option><option value="2" selected>2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option></select><select id="sleepMinutesSelect" aria-label="Minutos de sueño"><option value="0" selected>00 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="50">50 min</option></select><button id="saveSleep" type="button">Guardar</button></div><button id="quickSleep" class="tile-hit" type="button" aria-label="Registrar sueño"></button></article>
+        <article class="quick-tile tile-weight"><div class="tile-icon">⚖️</div><div class="tile-label">Peso</div><div class="legacy-tile-controls"><select id="weightWholeSelect" aria-label="Kilogramos"><option value="1">1 kg</option><option value="2">2 kg</option><option value="3" selected>3 kg</option><option value="4">4 kg</option><option value="5">5 kg</option></select><select id="weightFractionSelect" aria-label="Décimas"><option value="0" selected>.0</option><option value="1">.1</option><option value="2">.2</option><option value="3">.3</option><option value="4">.4</option><option value="5">.5</option><option value="6">.6</option><option value="7">.7</option><option value="8">.8</option><option value="9">.9</option></select><button id="saveWeight" type="button">Guardar</button></div><button id="quickWeight" class="tile-hit" type="button" aria-label="Registrar peso"></button></article>
+        <article class="quick-tile tile-height"><div class="tile-icon">📏</div><div class="tile-label">Talla</div><div class="legacy-tile-controls"><input id="lengthCmInput" type="number" min="20" max="150" step="0.1" inputmode="decimal" placeholder="cm"><button id="saveLength" type="button">Guardar</button></div><button id="quickHeight" class="tile-hit" type="button" aria-label="Registrar talla"></button></article>
+        <a class="quick-tile quick-tile-secondary tile-vaccines tile-page-link" href="vacunas.html"><span class="tile-icon" aria-hidden="true">💉</span><span class="tile-label">Vacunas</span></a>
+        <a class="quick-tile quick-tile-secondary tile-appointments tile-page-link" href="citas-eventos.html"><span class="tile-icon" aria-hidden="true">🗓️</span><span class="tile-label">Citas-Eventos</span></a>
+        <a class="quick-tile quick-tile-secondary tile-notes tile-page-link" href="nota.html"><span class="tile-icon" aria-hidden="true">📝</span><span class="tile-label">Nota</span></a>
+        <a class="quick-tile quick-tile-secondary tile-followup tile-page-link" href="seguimiento.html"><span class="tile-icon" aria-hidden="true">📊</span><span class="tile-label">Seguimiento</span></a>
+      </section>
+      <section class="feed-options-panel card legacy-feed-options" aria-label="Opciones de biberón">
+        <div class="feed-options-heading"><span>🍼 Cantidad del biberón</span><span class="feed-options-note">Selecciona onzas</span></div>
+        <div id="amountSection" class="ounce-control ounce-picker" aria-label="Selector de cantidad de leche">
+          <label class="ounce-part whole-part"><select id="ounceWholeSelect" aria-label="Onzas enteras"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select><span class="part-caption">oz enteras</span></label><span class="ounce-divider">+</span><label class="ounce-part fraction-part"><select id="ounceFractionSelect" aria-label="Fracción de onza"><option value="0" selected>0</option><option value="1">¼</option><option value="2">½</option><option value="3">¾</option></select><span class="part-caption">fracción</span></label><span class="ounce-unit">oz</span>
+        </div>
+        <button id="saveFeed" class="save-btn" type="button">Guardar toma</button>
+      </section>
+      <section class="quick-info-grid" aria-label="Actividad y recordatorios">
+        <section class="last-events card" id="lastEvents">
+          <div class="section-heading-row"><h2>◷ Últimos registros</h2><a href="ultimos-registros.html">Ver todos ›</a></div>
+          <div id="quickRecentList" class="quick-recent-list"><p class="quick-empty">Tus registros recientes aparecerán aquí.</p></div>
+          <div class="legacy-recent-data" aria-hidden="true"><div id="recentFeeds" class="recent-list">Sin registros</div><div id="recentSleeps" class="recent-list">Sin registros</div><div id="recentWeights" class="recent-list">Sin registros</div><div id="recentLengths" class="recent-list">Sin registros</div></div>
+        </section>
+        <section class="upcoming-card card" aria-label="Próximos recordatorios">
+          <h2>♧ Próximos recordatorios</h2>
+          <div class="upcoming-reminder-item"><span class="upcoming-icon">🍼</span><div><strong>Alimentación</strong><p id="reminderStatus">Registra la primera toma para activar los recordatorios.</p></div></div>
+          <div class="upcoming-reminder-item"><span class="upcoming-icon">💊</span><div><strong>Medicamentos</strong><p id="medicationReminderHint">Los avisos se calculan según la frecuencia registrada.</p></div></div>
+          <div class="upcoming-reminder-item"><span class="upcoming-icon">💉</span><div><strong>Vacunas</strong><p>Consulta las próximas vacunas programadas.</p></div></div>
+        </section>
+      </section>
+      <section class="medication-dashboard-card card" id="medicationDashboard"><div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button></div></div><p id="medicationReminderHintLegacy" class="small-note">Los avisos se calculan según la frecuencia registrada.</p><div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div></section>
+      <section class="summary card" hidden><div class="summary-list"><div class="summary-row"><strong id="bottleCount">0</strong></div><div class="summary-row"><strong id="breastCount">0</strong></div><div class="summary-row"><strong id="totalFeeds">0</strong></div><div class="summary-row"><strong id="totalOunces">0 oz</strong></div><div class="summary-row"><strong id="peeCount">0</strong></div><div class="summary-row"><strong id="poopCount">0</strong></div></div></section>
+    </main>
+    <section class="baby-ai-card card" id="babyAiCard">
+      <div class="baby-ai-heading">
+        <div class="nina-title-wrap"><div class="nina-avatar" aria-hidden="true">✦</div><div><h2>Nina <span class="nina-online-dot"></span></h2><p>Tu compañera inteligente para el cuidado y seguimiento de tu familia</p></div></div>
+      </div>
+      <div class="baby-ai-conversation">
+        <div id="babyAiMessages" class="baby-ai-messages" aria-live="polite"><div class="ai-message assistant"><span class="nina-message-label">Nina</span>¡Hola! Soy Nina. Puedo ayudarte con alimentación, sueño, pañales, crecimiento, desarrollo y bienestar familiar. También puedo revisar los registros de todos los bebés de tu cuenta.</div></div>
+        <form id="babyAiForm" class="baby-ai-form">
+          <textarea id="babyAiInput" rows="1" maxlength="679" placeholder="Escribe tu pregunta para Nina…" required></textarea>
+          <button id="babyAiSend" class="save-btn" type="submit" aria-label="Enviar mensaje">➤</button>
+        </form>
+      </div>
+      <p class="baby-ai-disclaimer">Nina ofrece orientación educativa, no diagnósticos ni tratamientos. No calcula percentiles clínicos oficiales. Ante una urgencia, busca atención médica inmediatamente.</p>
+      <p id="babyAiStatus" class="baby-ai-status" role="status">Inicia sesión para conversar con Nina.</p>
+    </section>
+    <section id="monthlyDevelopment" class="charts-section card">
+      <div class="sheet-heading"><div><h2>📈 &nbsp;Desarrollo del mes</h2><p id="chartMonthLabel" class="small-note">Evolución diaria de todo el mes.</p></div><button id="refreshHistory" class="now-btn" type="button">↻ Actualizar datos</button></div>
+      <div class="chart-legend" aria-label="Categorías de la gráfica">
+        <span class="legend-item"><i class="legend-dot legend-milk"></i>🍼 Onzas</span>
+        <span class="legend-item"><i class="legend-dot legend-pee"></i>💧 Pipí</span>
+        <span class="legend-item"><i class="legend-dot legend-poop"></i>💩 Popó</span>
+        <span class="legend-item"><i class="legend-dot legend-sleep"></i>😴 Sueño</span>
+        <span class="legend-item"><i class="legend-dot legend-weight"></i>⚖️ Peso</span>
+      </div>
+      <div id="monthlyChart" class="monthly-chart-viewport" role="region" aria-label="Gráfica mensual; desplaza horizontalmente para ver todos los días">
+        <div class="chart-empty">Cargando progreso…</div>
+      </div>
+      <p class="chart-footnote">Cada línea tiene su propia escala relativa para poder comparar las tendencias en una sola gráfica. Toca o pasa el cursor sobre los puntos para consultar el valor real de ese día. Las onzas corresponden a biberones; el peso solo aparece en los días con pesaje.</p>
+    </section>
+    <nav class="bottom-nav" aria-label="Navegación inferior">
+      <a class="bottom-nav-item active" href="index.html"><span>⌂</span><strong>Inicio</strong></a>
+      <a class="bottom-nav-item" href="desarrollo-mes.html"><span>▥</span><strong>Gráficas</strong></a>
+      <a class="bottom-nav-item" href="citas-eventos.html"><span>▦</span><strong>Eventos</strong></a>
+      <a class="bottom-nav-item" href="cuenta-privacidad.html"><span>♙</span><strong>Perfil</strong></a>
+    </nav>
+  </div>
+
+  <div id="accountPrivacyModal" class="reminder-overlay" hidden>
+    <div class="reminder-box privacy-dialog" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+      <button id="privacyModalClose" class="privacy-close" type="button" aria-label="Cerrar">×</button>
+      <div class="reminder-emoji">🔐</div>
+      <h2 id="privacyModalTitle">Cuenta y privacidad</h2>
+      <p class="privacy-intro">Puedes borrar solamente los datos de tu familia o eliminar tu cuenta completa.</p>
+      <div class="privacy-actions">
+        <section class="privacy-option">
+          <h3>🧹 Borrar solo mis datos</h3>
+          <p>Elimina todos los perfiles de bebés, registros, medicamentos e información familiar. Tu cuenta y correo seguirán existiendo para que puedas empezar de nuevo.</p>
+          <button id="chooseClearData" class="cancel-btn" type="button">Borrar mis datos</button>
+        </section>
+        <section class="privacy-option danger-option">
+          <h3>🗑️ Eliminar mi cuenta</h3>
+          <p>Elimina tu cuenta y automáticamente borra también todos los perfiles, registros, medicamentos y sesiones asociados.</p>
+          <button id="chooseDeleteAccount" class="danger-btn" type="button">Eliminar mi cuenta</button>
+        </section>
+      </div>
+      <div id="privacyConfirmPanel" class="privacy-confirm-panel" hidden>
+        <h3 id="privacyConfirmTitle">Confirmar eliminación</h3>
+        <p id="privacyConfirmWarning"></p>
+        <p class="privacy-irreversible">⚠️ Este proceso es irreversible. No podrás recuperar la información eliminada.</p>
+        <label class="auth-field" for="privacyPasswordInput">Introduce la contraseña de tu cuenta para confirmar
+          <input id="privacyPasswordInput" type="password" autocomplete="current-password" required maxlength="100">
+        </label>
+        <p id="privacyConfirmStatus" class="auth-message" role="status"></p>
+        <div class="dialog-actions">
+          <button id="executePrivacyAction" class="danger-btn" type="button" disabled>Confirmar eliminación</button>
+          <button id="cancelPrivacyAction" class="cancel-btn" type="button">Cancelar</button>
+        </div>
+      </div>
+      <p id="privacyGeneralStatus" class="auth-message" role="status"></p>
+    </div>
+  </div>
+
+  <div id="babyModal" class="reminder-overlay" hidden><div class="reminder-box baby-dialog" role="dialog" aria-modal="true" aria-labelledby="babyModalTitle"><h2 id="babyModalTitle">Añadir bebé</h2><form id="babyForm"><label class="auth-field">Nombre<input id="babyName" required maxlength="60"></label><label class="auth-field">Fecha de nacimiento<input id="babyBirth" type="date" required></label><label class="auth-field">Sexo (opcional)<select id="babySex"><option value="">Prefiero no indicar</option><option value="female">Niña</option><option value="male">Niño</option><option value="other">Otro</option></select></label><label class="auth-field">Estatura al nacer (cm, opcional)<input id="babyHeight" type="number" min="20" max="70" step="0.1"></label><div class="dialog-actions"><button class="save-btn" type="submit">Guardar bebé</button><button id="cancelBaby" class="cancel-btn" type="button">Cancelar</button></div></form></div></div>
+  <div id="reminderModal" class="reminder-overlay" hidden>
+    <div class="reminder-box" role="dialog" aria-modal="true" aria-labelledby="reminderTitle">
+      <div class="reminder-emoji" id="reminderEmoji">🤱</div>
+      <h2 id="reminderTitle">Hora de alimentar</h2>
+      <p id="reminderDescription"></p>
+      <button id="dismissReminder" class="save-btn" type="button">Entendido</button>
+    </div>
+  </div>
+  <div id="medicationPickerModal" class="reminder-overlay" hidden>
+    <div class="reminder-box medication-picker-dialog" role="dialog" aria-modal="true" aria-labelledby="medicationPickerTitle">
+      <div class="reminder-emoji">💊</div><h2 id="medicationPickerTitle">¿Qué medicamento administraste?</h2>
+      <label class="auth-field" for="administerMedicationSelect">Selecciona uno de los medicamentos registrados
+        <select id="administerMedicationSelect"><option value="">Cargando medicamentos…</option></select>
+      </label>
+      <div class="dialog-actions"><button id="administerMedicationBtn" class="save-btn" type="button">✓ Confirmar administración</button><button id="closeMedicationPicker" class="cancel-btn" type="button">Cancelar</button></div>
+    </div>
+  </div>
+  <div id="medicationReminderModal" class="reminder-overlay" hidden><div class="reminder-box medication-reminder-box" role="dialog" aria-modal="true" aria-labelledby="medicationReminderTitle"><div class="reminder-emoji">💊</div><h2 id="medicationReminderTitle">Recordatorio de medicamento</h2><p id="medicationReminderDescription"></p><div class="dialog-actions"><button id="medicationReminderDone" class="save-btn" type="button">Registrar administrado</button><button id="medicationReminderClose" class="cancel-btn" type="button">Cerrar</button></div></div></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="config.js"></script>
+  <script src="translations.js?v=20261216-neon"></script>
+  <script src="sounds.js"></script>
+  <script src="script.js?v=20261220-safe-page-events-v3"></script>
+</body>
+</html>

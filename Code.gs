@@ -1,13 +1,14 @@
-const SHEETS = { USERS:'Usuarios', BABIES:'Bebes', RECORDS:'Registros', SESSIONS:'Sesiones', MEDICINES:'Medicamentos' };
+const SHEETS = { USERS:'Usuarios', BABIES:'Bebes', RECORDS:'Registros', SESSIONS:'Sesiones', MEDICINES:'Medicamentos', EVENTS:'CitasEventos' };
 const HEADERS = {
   Usuarios:['ID_Usuario','Nombre','Email','Password_Hash','Creado','Estado'],
   Bebes:['ID_Bebe','ID_Usuario','Nombre','Nacimiento','Sexo','Estatura_cm','Creado','Estado'],
   Registros:['ID_Registro','ID_Usuario','ID_Bebe','Tipo','Fecha','Hora','Onzas','Creado','H_sueno','Peso_kg','Estatura_cm','Medicamento'],
   Medicamentos:['ID_Usuario','ID_Bebe','Medicamento','Motivo','Dosis','Creado','Estado','ID_Medicamento'],
-  Sesiones:['Token','ID_Usuario','Expira','Creado']
+  Sesiones:['Token','ID_Usuario','Expira','Creado'],
+  CitasEventos:['ID_Evento','ID_Usuario','ID_Bebe','Descripcion','Lugar','Fecha','Hora','Aviso_Antes','Estado','Creado']
 };
 function doGet(e){let out;try{out=route_(e.parameter||{});}catch(err){out={ok:false,error:String(err.message||err)};}const cb=e.parameter&&e.parameter.callback;const json=JSON.stringify(out);if(cb)return ContentService.createTextOutput(cb+'('+json+');').setMimeType(ContentService.MimeType.JAVASCRIPT);return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);}
-function route_(p){const action=String(p.action||'').toLowerCase();if(action==='register')return register_(p);if(action==='login')return login_(p);if(action==='logout')return logout_(p);if(action==='bootstrap')return bootstrap_(p);if(action==='addbaby')return addBaby_(p);if(action==='records')return getRecords_(p);if(action==='add')return addRecord_(p);if(action==='medications')return getMedications_(p);if(action==='addmedication')return addMedication_(p);if(action==='deletemedication')return deleteMedication_(p);if(action==='cleardata')return clearUserData_(p);if(action==='deleteaccount')return deleteAccount_(p);if(action==='chat')return chat_(p);throw new Error('Acción no reconocida');}
+function route_(p){const action=String(p.action||'').toLowerCase();if(action==='register')return register_(p);if(action==='login')return login_(p);if(action==='logout')return logout_(p);if(action==='bootstrap')return bootstrap_(p);if(action==='babies')return getBabies_(p);if(action==='addbaby')return addBaby_(p);if(action==='records')return getRecords_(p);if(action==='add')return addRecord_(p);if(action==='medications')return getMedications_(p);if(action==='addmedication')return addMedication_(p);if(action==='deletemedication')return deleteMedication_(p);if(action==='cleardata')return clearUserData_(p);if(action==='deleteaccount')return deleteAccount_(p);if(action==='events')return getEvents_(p);if(action==='addevent')return addEvent_(p);if(action==='updateevent')return updateEvent_(p);if(action==='deleteevent')return deleteEvent_(p);if(action==='chat')return chat_(p);throw new Error('Acción no reconocida');}
 function ss_(){return SpreadsheetApp.getActiveSpreadsheet();}
 function sheet_(name){const ss=ss_();let sh=ss.getSheetByName(name);if(!sh){sh=ss.insertSheet(name);sh.appendRow(HEADERS[name]);}else if(sh.getLastRow()===0)sh.appendRow(HEADERS[name]);return sh;}
 function rows_(name){const sh=sheet_(name),n=sh.getLastRow();return n<2?[]:sh.getRange(2,1,n-1,sh.getLastColumn()).getValues();}
@@ -32,14 +33,20 @@ function deleteUserRows_(sheetName,userId,userIdColumn){
   }
   return removed;
 }
+function verifyDeletionPassword_(userId,passwordHash){
+  const hash=String(passwordHash||'');
+  if(!/^[a-f0-9]{64}$/i.test(hash))throw new Error('Escribe tu contraseña para confirmar la operación.');
+  const user=rows_(SHEETS.USERS).find(r=>String(r[0])===String(userId)&&String(r[5])==='Activo');
+  if(!user||String(user[3])!==hash)throw new Error('La contraseña es incorrecta. No se realizó ningún cambio.');
+}
 function clearUserData_(p){
-  if(String(p.confirmation||'')!=='BORRAR DATOS')throw new Error('Confirmación incorrecta. No se borró ningún dato.');
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try{
-    const u=userFor_(p.token),userId=u.id;
+    const u=userFor_(p.token),userId=u.id;verifyDeletionPassword_(userId,p.passwordHash);
     const removed={
       records:deleteUserRows_(SHEETS.RECORDS,userId,2),
       medicines:deleteUserRows_(SHEETS.MEDICINES,userId,1),
+      events:deleteUserRows_(SHEETS.EVENTS,userId,2),
       babies:deleteUserRows_(SHEETS.BABIES,userId,2)
     };
     // Keep the current session so the account owner can create new baby profiles.
@@ -51,13 +58,13 @@ function clearUserData_(p){
   }finally{lock.releaseLock();}
 }
 function deleteAccount_(p){
-  if(String(p.confirmation||'')!=='ELIMINAR CUENTA')throw new Error('Confirmación incorrecta. No se eliminó la cuenta.');
   const lock=LockService.getScriptLock();lock.waitLock(30000);
   try{
-    const u=userFor_(p.token),userId=u.id;
+    const u=userFor_(p.token),userId=u.id;verifyDeletionPassword_(userId,p.passwordHash);
     const removed={
       records:deleteUserRows_(SHEETS.RECORDS,userId,2),
       medicines:deleteUserRows_(SHEETS.MEDICINES,userId,1),
+      events:deleteUserRows_(SHEETS.EVENTS,userId,2),
       babies:deleteUserRows_(SHEETS.BABIES,userId,2),
       sessions:deleteUserRows_(SHEETS.SESSIONS,userId,2),
       users:deleteUserRows_(SHEETS.USERS,userId,1)
@@ -67,7 +74,15 @@ function deleteAccount_(p){
 }
 function ownedBaby_(babyId,userId){const b=rows_(SHEETS.BABIES).find(r=>String(r[0])===String(babyId)&&String(r[1])===String(userId)&&String(r[7])==='Activo');if(!b)throw new Error('No tienes acceso a este perfil de bebé.');return {id:String(b[0]),name:String(b[2]),birthDate:dateString_(b[3]),sex:String(b[4]||''),heightCm:b[5]||''};}
 function bootstrap_(p){const u=userFor_(p.token);const babies=rows_(SHEETS.BABIES).filter(r=>String(r[1])===u.id&&String(r[7])==='Activo').map(r=>({id:String(r[0]),name:String(r[2]),birthDate:dateString_(r[3]),sex:String(r[4]||''),heightCm:r[5]||''}));const first=babies.length?getRecordsFor_(u.id,babies[0].id):[];return {ok:true,user:u,babies,records:first};}
+function getBabies_(p){const u=userFor_(p.token);const babies=rows_(SHEETS.BABIES).filter(r=>String(r[1])===u.id&&String(r[7])==='Activo').map(r=>({id:String(r[0]),name:String(r[2]),birthDate:dateString_(r[3]),sex:String(r[4]||''),heightCm:r[5]||''}));return {ok:true,babies};}
 function addBaby_(p){const u=userFor_(p.token),name=String(p.name||'').trim(),birth=String(p.birthDate||'');if(name.length<1)throw new Error('Escribe el nombre del bebé.');if(!/^\d{4}-\d{2}-\d{2}$/.test(birth)||birth>Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd'))throw new Error('Fecha de nacimiento inválida.');const h=p.heightCm===''?'':Number(p.heightCm);if(h!==''&&(!isFinite(h)||h<20||h>70))throw new Error('Estatura inválida.');const id=uuid_();sheet_(SHEETS.BABIES).appendRow([id,u.id,name,birth,String(p.sex||''),h,new Date(),'Activo']);return {ok:true,baby:{id,name,birthDate:birth,sex:p.sex||'',heightCm:h}};}
+
+function eventObject_(r){return {id:String(r[0]),babyId:String(r[2]),description:String(r[3]||''),place:String(r[4]||''),date:dateString_(r[5]),time:timeString_(r[6]),noticeBefore:Number(r[7]||0),status:String(r[8]||'Activo')};}
+function getEvents_(p){const u=userFor_(p.token),b=ownedBaby_(p.babyId,u.id);const events=rows_(SHEETS.EVENTS).filter(r=>String(r[1])===u.id&&String(r[2])===b.id&&String(r[8]||'Activo')==='Activo').map(eventObject_).sort((a,b)=>(a.date+' '+a.time).localeCompare(b.date+' '+b.time));return {ok:true,events};}
+function validateEvent_(p){const description=String(p.description||'').trim(),place=String(p.place||'').trim(),date=String(p.date||''),time=String(p.time||''),notice=Number(p.noticeBefore||0);if(!description)throw new Error('Escribe la descripción de la cita o evento.');if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('Fecha inválida.');if(!/^\d{2}:\d{2}$/.test(time))throw new Error('Hora inválida.');if(!isFinite(notice)||notice<0||notice>10080)throw new Error('Aviso anticipado inválido.');return {description,place,date,time,notice};}
+function addEvent_(p){const u=userFor_(p.token),b=ownedBaby_(p.babyId,u.id),v=validateEvent_(p),id=uuid_();sheet_(SHEETS.EVENTS).appendRow([id,u.id,b.id,v.description,v.place,v.date,v.time,v.notice,'Activo',new Date()]);return {ok:true,event:{id,babyId:b.id,...v,status:'Activo'}};}
+function updateEvent_(p){const u=userFor_(p.token),b=ownedBaby_(p.babyId,u.id),id=String(p.id||''),v=validateEvent_(p),sh=sheet_(SHEETS.EVENTS),data=sh.getDataRange().getValues();for(let i=1;i<data.length;i++){if(String(data[i][0])===id&&String(data[i][1])===u.id&&String(data[i][2])===b.id&&String(data[i][8]||'Activo')==='Activo'){sh.getRange(i+1,4,1,6).setValues([[v.description,v.place,v.date,v.time,v.notice,'Activo']]);return {ok:true,event:{id,babyId:b.id,...v,status:'Activo'}};}}throw new Error('No se encontró la cita o evento que quieres modificar.');}
+function deleteEvent_(p){const u=userFor_(p.token),b=ownedBaby_(p.babyId,u.id),id=String(p.id||''),sh=sheet_(SHEETS.EVENTS),data=sh.getDataRange().getValues();for(let i=data.length-1;i>=1;i--){if(String(data[i][0])===id&&String(data[i][1])===u.id&&String(data[i][2])===b.id){sh.deleteRow(i+1);return {ok:true,deleted:true};}}throw new Error('No se encontró la cita o evento que quieres eliminar.');}
 function getRecords_(p){const u=userFor_(p.token),b=ownedBaby_(p.babyId,u.id);return {ok:true,records:getRecordsFor_(u.id,b.id)};}
 function getRecordsFor_(userId,babyId){ensureRecordMedicationColumn_();return rows_(SHEETS.RECORDS).filter(r=>String(r[1])===userId&&String(r[2])===babyId).map(r=>{const type=String(r[3]),item={id:String(r[0]),babyId:String(r[2]),type,date:dateString_(r[4]),time:timeString_(r[5]),ounces:r[6]===''?null:Number(r[6]),medicationName:String(r[11]||'')};if(type==='sleep')item.durationHours=Number(r[8]||0);if(type==='weight')item.weightKg=Number(r[9]||0);if(type==='height')item.heightCm=Number(r[10]||0);return item;});}
 function addRecord_(p){const u=userFor_(p.token),b=ownedBaby_(p.babyId,u.id),id=String(p.id||uuid_()),sh=sheet_(SHEETS.RECORDS);ensureRecordMedicationColumn_();const all=rows_(SHEETS.RECORDS);if(all.some(r=>String(r[0])===id))return {ok:true,record:{id,duplicate:true}};const type=String(p.type||'');if(!['bottle','breast','pee','poop','sleep','weight','height','medication'].includes(type))throw new Error('Tipo de registro inválido.');const date=String(p.date||''),time=String(p.time||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd')||!/^\d{2}:\d{2}$/.test(time))throw new Error('Fecha u hora inválida.');let oz='',sleep='',weight='',height='',medication='';if(type==='bottle'){oz=Number(p.ounces);if(!isFinite(oz)||oz<0.25||oz>10)throw new Error('Cantidad de onzas inválida.');}if(type==='sleep'){sleep=Number(p.durationHours);if(!isFinite(sleep)||sleep<=0||sleep>24)throw new Error('Duración de sueño inválida.');}if(type==='weight'){weight=Number(p.weightKg);if(!isFinite(weight)||weight<0.1||weight>30)throw new Error('Peso inválido.');}if(type==='height'){height=Number(p.heightCm);if(!isFinite(height)||height<20||height>150)throw new Error('Estatura inválida.');}if(type==='medication'){const med=rows_(SHEETS.MEDICINES).find(r=>String(r[0])===u.id&&String(r[1])===b.id&&String(r[6])==='Activo'&&String(r[7])===String(p.medicationId||''));if(!med)throw new Error('Selecciona un medicamento activo de este bebé.');medication=String(med[2]);}sh.appendRow([id,u.id,b.id,type,date,time,oz,new Date(),sleep,weight,height,medication]);return {ok:true,record:{id,medicationName:medication}};}

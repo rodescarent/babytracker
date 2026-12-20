@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="styles.css?v=20261216-neon" />
 </head>
 <body>
-  <section id="authScreen" class="auth-screen">
+  <section id="authScreen" class="auth-screen" hidden>
     <div class="auth-card card">
       <div class="auth-logo">👶🏻</div><h1>Control de la Bebé</h1>
       <p>Tu espacio familiar para cuidar y seguir el desarrollo de tus bebés.</p>
@@ -75,6 +75,7 @@
           <div class="upcoming-reminder-item"><span class="upcoming-icon">🍼</span><div><strong>Alimentación</strong><p id="reminderStatus">Registra la primera toma para activar los recordatorios.</p></div></div>
           <div class="upcoming-reminder-item"><span class="upcoming-icon">💊</span><div><strong>Medicamentos</strong><p id="medicationReminderHint">Los avisos se calculan según la frecuencia registrada.</p></div></div>
           <div class="upcoming-reminder-item"><span class="upcoming-icon">💉</span><div><strong>Vacunas</strong><p>Consulta las próximas vacunas programadas.</p></div></div>
+          <div class="upcoming-reminder-item"><span class="upcoming-icon">🗓️</span><div><strong>Citas y eventos</strong><p id="eventReminderHint">Cargando próximas citas…</p><a href="citas-eventos.html">Ver todos ›</a></div></div>
         </section>
       </section>
       <section class="medication-dashboard-card card" id="medicationDashboard"><div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button></div></div><p id="medicationReminderHintLegacy" class="small-note">Los avisos se calculan según la frecuencia registrada.</p><div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div></section>
@@ -174,6 +175,6 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261216-neon"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261217-sessionfix"></script>
+  <script src="script.js?v=20261220-secure-delete"></script>
 </body>
 </html>
