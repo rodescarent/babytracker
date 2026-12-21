@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Iniciar sesión | Baby Tracker</title>
-  <link rel="stylesheet" href="styles.css?v=20261216-neon" />
+  <link rel="stylesheet" href="styles.css?v=20261221-family-v1" />
 </head>
 <body>
   <section id="authScreen" class="auth-screen" hidden>
@@ -13,9 +13,10 @@
       <p>Tu espacio familiar para cuidar y seguir el desarrollo de tus bebés.</p>
       <div class="auth-tabs"><button id="showLogin" class="auth-tab active" type="button">Iniciar sesión</button><button id="showRegister" class="auth-tab" type="button">Crear cuenta</button></div>
       <form id="authForm">
-        <label id="nameLabel" class="auth-field" hidden>Nombre familiar<input id="authName" type="text" autocomplete="name" maxlength="60"></label>
+        <label id="nameLabel" class="auth-field" hidden>Tu nombre<input id="authName" type="text" autocomplete="name" maxlength="60"></label>
         <label class="auth-field">Correo electrónico<input id="authEmail" type="email" autocomplete="username" required maxlength="120"></label>
         <label class="auth-field">Contraseña<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required maxlength="100"></label>
+        <label id="familyCodeLabel" class="auth-field" hidden>Código de familia (opcional)<input id="authFamilyCode" type="text" autocomplete="off" maxlength="8" placeholder="Ej. AB12CD34"><small>Si te invitaron a una familia, escribe aquí su código. Si lo dejas vacío, tu cuenta será privada.</small></label>
         <button id="authSubmit" class="save-btn" type="submit">Entrar</button>
       </form><p id="authMessage" class="auth-message" role="status"></p>
     </div>
@@ -39,7 +40,7 @@
     <aside id="appDrawer" class="app-drawer" aria-label="Menú principal" aria-hidden="true" inert>
       <div class="drawer-heading"><strong>Baby Tracker</strong><button id="menuClose" type="button" aria-label="Cerrar menú">×</button></div>
       <nav class="drawer-nav">
-        <a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a><a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a><a href="ultimos-registros.html">📋 <span>Últimos registros</span></a><a href="medicamento.html">💊 <span>Añadir medicamentos</span></a><a href="desarrollo-mes.html">📈 <span>Desarrollo del mes</span></a><button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
+        <a href="familia.html">👨‍👩‍👧 <span>Mi familia</span></a><a href="cuenta-privacidad.html">🔐 <span>Cuenta y privacidad</span></a><a href="anadir-bebe.html">＋ <span>Añadir bebé</span></a><a href="ultimos-registros.html">📋 <span>Últimos registros</span></a><a href="medicamento.html">💊 <span>Añadir medicamentos</span></a><a href="desarrollo-mes.html">📈 <span>Desarrollo del mes</span></a><button type="button" data-menu-action="logout">↪ <span>Cerrar sesión</span></button>
       </nav>
     </aside>
     <main class="quick-dashboard">
@@ -174,6 +175,6 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261216-neon"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261220-safe-page-events-v3"></script>
+  <script src="script.js?v=20261221-family-v1"></script>
 </body>
 </html>

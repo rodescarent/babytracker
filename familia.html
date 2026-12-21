@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi familia | Baby Tracker</title>
+  <link rel="stylesheet" href="styles.css?v=20261221-family-v1">
+</head>
+<body>
+  <div class="app-shell family-page-shell">
+    <header class="topbar violet-topbar family-page-topbar">
+      <a class="family-back-link" href="index.html">‹ Volver</a>
+      <div class="brand"><div class="baby-photo" aria-hidden="true">👣</div><div><h1>Baby Tracker <span class="heart">♡</span></h1><p>Espacio familiar compartido</p></div></div>
+    </header>
+    <main class="family-settings-main">
+      <section class="card family-settings-card">
+        <div class="family-settings-title"><span>👨‍👩‍👧</span><div><h2>Mi familia</h2><p>Comparte los perfiles y registros de Baby Tracker con personas de confianza.</p></div></div>
+        <div id="familyLoading" class="family-status">Cargando información…</div>
+        <div id="privateFamilyPanel" hidden>
+          <div class="family-choice-grid">
+            <form id="createFamilyForm" class="family-choice-card">
+              <h3>Crear una familia</h3><p>Convierte tu espacio privado en un espacio compartido y genera un código para invitar a otros familiares.</p>
+              <label class="auth-field">Nombre de la familia<input id="newFamilyName" maxlength="60" required placeholder="Familia de Sofi"></label>
+              <button class="save-btn" type="submit">Crear familia</button>
+            </form>
+            <form id="joinFamilyForm" class="family-choice-card">
+              <h3>Unirme a una familia</h3><p>Introduce el código que te compartió otro miembro.</p>
+              <label class="auth-field">Código de invitación<input id="joinFamilyCode" maxlength="8" required autocomplete="off" placeholder="AB12CD34"></label>
+              <button class="save-btn family-secondary-btn" type="submit">Unirme</button>
+            </form>
+          </div>
+          <p class="family-privacy-note">Si no creas ni te unes a una familia, tu cuenta permanece privada. Unirte a una familia con bebés ya registrados en tu cuenta está bloqueado para evitar compartir datos por accidente.</p>
+        </div>
+        <div id="activeFamilyPanel" hidden>
+          <div class="family-active-banner"><span>✓</span><div><strong>Tu cuenta está conectada a una familia</strong><p>Los miembros activos pueden consultar y actualizar los mismos bebés y registros.</p></div></div>
+          <div class="family-details"><span>Nombre de la familia</span><strong id="activeFamilyName"></strong></div>
+          <div class="family-code-box"><div><span>Código de invitación</span><strong id="activeFamilyCode"></strong></div><button id="copyFamilyCode" type="button" class="cancel-btn">Copiar código</button></div>
+          <h3 class="family-members-heading">Miembros</h3><div id="familyMembersList" class="family-members-list"></div>
+          <p class="family-privacy-note">Comparte el código solo con personas de confianza. Cada familiar debe crear su propia cuenta con su correo y contraseña.</p>
+          <button id="leaveFamilyBtn" class="cancel-btn family-leave-btn" type="button">Salir de esta familia</button>
+          <p id="familyLeaveHint" class="family-status" aria-live="polite"></p>
+        </div>
+        <p id="familyMessage" class="family-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+  <script src="config.js"></script>
+  <script>
+  (()=>{
+    const API_URL=(window.BABY_TRACKER_API_URL||'').trim();
+    const token=localStorage.getItem('babyTrackerSession')||'';
+    const $=id=>document.getElementById(id);
+    function api(params){return new Promise((resolve,reject)=>{if(!API_URL)return reject(new Error('Google Sheets no está conectado.'));const cb='btFamily_'+Date.now()+'_'+Math.random().toString(36).slice(2);const el=document.createElement('script');const timer=setTimeout(()=>{delete window[cb];el.remove();reject(new Error('Tiempo de espera agotado.'));},20000);function done(){clearTimeout(timer);delete window[cb];el.remove();}window[cb]=d=>{done();d&&d.ok?resolve(d):reject(new Error(d?.error||'No se pudo completar la operación.'));};el.onerror=()=>{done();reject(new Error('No se pudo conectar con Google Sheets.'));};el.src=API_URL+(API_URL.includes('?')?'&':'?')+new URLSearchParams({...params,callback:cb});document.head.appendChild(el);});}
+    function message(t){$('familyMessage').textContent=t||'';}
+    async function load(){if(!token){location.replace('login.html?return=familia.html');return;}try{const d=await api({action:'familyinfo',token});$('familyLoading').hidden=true;if(!d.family){$('privateFamilyPanel').hidden=false;$('activeFamilyPanel').hidden=true;}else{const f=d.family;$('privateFamilyPanel').hidden=true;$('activeFamilyPanel').hidden=false;$('activeFamilyName').textContent=f.name;$('activeFamilyCode').textContent=f.code;$('familyMembersList').innerHTML=(f.members||[]).map(m=>`<div class="family-member-row"><span class="family-member-avatar">${m.role==='Administrador'?'★':'●'}</span><div><strong>${escapeHtml(m.name)}</strong><small>${escapeHtml(m.email)} · ${escapeHtml(m.role)}</small></div></div>`).join('');$('leaveFamilyBtn').hidden=f.role==='Administrador'&&(f.members||[]).length>1;$('familyLeaveHint').textContent=$('leaveFamilyBtn').hidden?'Como administrador, no puedes salir mientras haya otros miembros. Primero debes transferir la administración o retirar a los demás miembros.':'';}}catch(e){$('familyLoading').hidden=true;message(e.message);}}
+    function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+    $('createFamilyForm').addEventListener('submit',async e=>{e.preventDefault();message('Creando familia…');try{await api({action:'createfamily',token,name:$('newFamilyName').value.trim()});await load();message('Familia creada. Ya puedes compartir el código.');}catch(err){message(err.message);}});
+    $('joinFamilyForm').addEventListener('submit',async e=>{e.preventDefault();message('Comprobando código…');try{await api({action:'joinfamily',token,code:$('joinFamilyCode').value.trim().toUpperCase()});await load();message('Te has unido a la familia.');}catch(err){message(err.message);}});
+    $('copyFamilyCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('activeFamilyCode').textContent);message('Código copiado.');}catch(_){message('No se pudo copiar automáticamente. Mantén pulsado el código para copiarlo.');}});
+    $('leaveFamilyBtn').addEventListener('click',async()=>{if(!confirm('¿Seguro que quieres salir de esta familia? Los registros compartidos permanecerán en la familia.'))return;message('Actualizando…');try{await api({action:'leavefamily',token});await load();message('Has salido de la familia.');}catch(err){message(err.message);}});
+    load();
+  })();
+  </script>
+</body>
+</html>
