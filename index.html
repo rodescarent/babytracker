@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Control de la Bebé | Alimentación y Pañales</title>
-  <link rel="stylesheet" href="styles.css?v=20261221-family-v1" />
+  <link rel="stylesheet" href="styles.css?v=20261227-home-optimized" />
 </head>
 <body>
   <section id="authScreen" class="auth-screen" hidden>
@@ -44,16 +44,16 @@
     </aside>
     <main class="quick-dashboard">
       <section class="quick-action-grid" aria-label="Registrar actividad">
-        <article class="quick-tile tile-pee"><div class="tile-icon">💧</div><div class="tile-label">Pipí</div><button id="quickPee" class="tile-hit" type="button" aria-label="Registrar pipí"></button></article>
-        <article class="quick-tile tile-poop"><div class="tile-icon">💩</div><div class="tile-label">Popó</div><button id="quickPoop" class="tile-hit" type="button" aria-label="Registrar popó"></button></article>
-        <article class="quick-tile tile-breast"><div class="tile-icon">🤱</div><div class="tile-label">Teta</div><button id="quickBreast" type="button" class="tile-hit" aria-label="Registrar toma de pecho"></button></article>
-        <article class="quick-tile tile-bottle"><div class="tile-icon">🍼</div><div class="tile-label">Biberón</div><button id="quickBottle" type="button" class="tile-hit" aria-label="Registrar biberón"></button></article>
-        <article class="quick-tile tile-medicine"><div class="tile-icon">💊</div><div class="tile-label">Medicamento</div><button id="openMedicationPicker" class="tile-hit" type="button" aria-label="Registrar medicamento"></button></article>
+        <article class="quick-tile tile-pee"><div class="tile-icon">💧</div><div class="tile-label">Pipí</div><small class="tile-meta" id="peeTileTime">Sin registros</small><button id="quickPee" class="tile-hit" type="button" aria-label="Registrar pipí"></button></article>
+        <article class="quick-tile tile-poop"><div class="tile-icon">💩</div><div class="tile-label">Popó</div><small class="tile-meta" id="poopTileTime">Sin registros</small><button id="quickPoop" class="tile-hit" type="button" aria-label="Registrar popó"></button></article>
+        <article class="quick-tile tile-breast"><div class="tile-icon">🤱</div><div class="tile-label">Teta</div><small class="tile-meta" id="breastTileTime">Sin registros</small><button id="quickBreast" type="button" class="tile-hit" aria-label="Registrar toma de pecho"></button></article>
+        <article class="quick-tile tile-bottle"><div class="tile-icon">🍼</div><div class="tile-label">Biberón</div><small class="tile-meta" id="bottleTileTime">Sin registros</small><button id="quickBottle" type="button" class="tile-hit" aria-label="Registrar biberón"></button></article>
+        <article class="quick-tile tile-medicine"><div class="tile-icon">💊</div><div class="tile-label">Medicamento</div><small class="tile-meta" id="medicineTileTime">Sin programar</small><button id="openMedicationPicker" class="tile-hit" type="button" aria-label="Registrar medicamento"></button></article>
         <article class="quick-tile tile-sleep"><div class="tile-icon">🌙</div><div class="tile-label">Sueño</div><div class="legacy-tile-controls"><select id="sleepHoursSelect" aria-label="Horas de sueño"><option value="0">0 h</option><option value="1">1 h</option><option value="2" selected>2 h</option><option value="3">3 h</option><option value="4">4 h</option><option value="5">5 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option></select><select id="sleepMinutesSelect" aria-label="Minutos de sueño"><option value="0" selected>00 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="40">40 min</option><option value="50">50 min</option></select><button id="saveSleep" type="button">Guardar</button></div><button id="quickSleep" class="tile-hit" type="button" aria-label="Registrar sueño"></button></article>
         <article class="quick-tile tile-weight"><div class="tile-icon">⚖️</div><div class="tile-label">Peso</div><div class="legacy-tile-controls"><select id="weightWholeSelect" aria-label="Kilogramos"><option value="1">1 kg</option><option value="2">2 kg</option><option value="3" selected>3 kg</option><option value="4">4 kg</option><option value="5">5 kg</option></select><select id="weightFractionSelect" aria-label="Décimas"><option value="0" selected>.0</option><option value="1">.1</option><option value="2">.2</option><option value="3">.3</option><option value="4">.4</option><option value="5">.5</option><option value="6">.6</option><option value="7">.7</option><option value="8">.8</option><option value="9">.9</option></select><button id="saveWeight" type="button">Guardar</button></div><button id="quickWeight" class="tile-hit" type="button" aria-label="Registrar peso"></button></article>
         <article class="quick-tile tile-height"><div class="tile-icon">📏</div><div class="tile-label">Talla</div><div class="legacy-tile-controls"><input id="lengthCmInput" type="number" min="20" max="150" step="0.1" inputmode="decimal" placeholder="cm"><button id="saveLength" type="button">Guardar</button></div><button id="quickHeight" class="tile-hit" type="button" aria-label="Registrar talla"></button></article>
         
-        <a class="quick-tile quick-tile-secondary tile-appointments tile-page-link" href="citas-eventos.html"><span class="tile-icon" aria-hidden="true">🗓️</span><span class="tile-label">Citas-Eventos</span></a>
+        <a class="quick-tile quick-tile-secondary tile-appointments tile-page-link" href="citas-eventos.html"><span class="tile-icon" aria-hidden="true">🗓️</span><span class="tile-label">Cita / Evento</span><small class="tile-meta" id="eventTileTime">Sin programar</small></a>
         <a class="quick-tile quick-tile-secondary tile-notes tile-page-link" href="nota.html"><span class="tile-icon" aria-hidden="true">📝</span><span class="tile-label">Nota</span></a>
         <a class="quick-tile quick-tile-secondary tile-followup tile-page-link" href="seguimiento.html"><span class="tile-icon" aria-hidden="true">📊</span><span class="tile-label">Seguimiento</span></a>
       </section>
@@ -64,21 +64,7 @@
         </div>
         <button id="saveFeed" class="save-btn" type="button">Guardar toma</button>
       </section>
-      <section class="quick-info-grid" aria-label="Actividad y recordatorios">
-        <section class="last-events card" id="lastEvents">
-          <div class="section-heading-row"><h2>◷ Últimos registros</h2><a href="ultimos-registros.html">Ver todos ›</a></div>
-          <div id="quickRecentList" class="quick-recent-list"><p class="quick-empty">Tus registros recientes aparecerán aquí.</p></div>
-          <div class="legacy-recent-data" aria-hidden="true"><div id="recentFeeds" class="recent-list">Sin registros</div><div id="recentSleeps" class="recent-list">Sin registros</div><div id="recentWeights" class="recent-list">Sin registros</div><div id="recentLengths" class="recent-list">Sin registros</div></div>
-        </section>
-        <section class="upcoming-card card" aria-label="Próximos recordatorios">
-          <h2>♧ Próximos recordatorios</h2>
-          <div class="upcoming-reminder-item"><span class="upcoming-icon">🍼</span><div><strong>Alimentación</strong><p id="reminderStatus">Registra la primera toma para activar los recordatorios.</p></div></div>
-          <div class="upcoming-reminder-item"><span class="upcoming-icon">💊</span><div><strong>Medicamentos</strong><p id="medicationReminderHint">Los avisos se calculan según la frecuencia registrada.</p></div></div>
-         
-          <div class="upcoming-reminder-item"><span class="upcoming-icon">🗓️</span><div><strong>Citas y eventos</strong><p id="eventReminderHint">Cargando próximas citas…</p><a href="citas-eventos.html">Ver todos ›</a></div></div>
-        </section>
-      </section>
-      <section class="medication-dashboard-card card" id="medicationDashboard"><div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button></div></div><p id="medicationReminderHintLegacy" class="small-note">Los avisos se calculan según la frecuencia registrada.</p><div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div></section>
+      <section class="medication-dashboard-card card" id="medicationDashboard" hidden><div class="medication-dashboard-heading"><div><h2>💊 Medicamentos</h2><p>Registra cada administración para que quede en el historial.</p></div><div class="medication-heading-actions"><button id="enableMedicationNotifications" class="now-btn" type="button">🔔 Activar avisos</button></div></div><p id="medicationReminderHintLegacy" class="small-note">Los avisos se calculan según la frecuencia registrada.</p><div id="recentMedicationRecords" class="medication-history-list"><p class="empty-state">Todavía no hay administraciones registradas.</p></div></section>
       <section class="summary card" hidden><div class="summary-list"><div class="summary-row"><strong id="bottleCount">0</strong></div><div class="summary-row"><strong id="breastCount">0</strong></div><div class="summary-row"><strong id="totalFeeds">0</strong></div><div class="summary-row"><strong id="totalOunces">0 oz</strong></div><div class="summary-row"><strong id="peeCount">0</strong></div><div class="summary-row"><strong id="poopCount">0</strong></div></div></section>
     </main>
     <section class="baby-ai-card card" id="babyAiCard">
@@ -174,6 +160,6 @@
   <script src="config.js"></script>
   <script src="translations.js?v=20261216-neon"></script>
   <script src="sounds.js"></script>
-  <script src="script.js?v=20261221-family-v1"></script>
+  <script src="script.js?v=20261227-home-optimized"></script>
 </body>
 </html>

@@ -89,7 +89,15 @@ function deleteAccount_(p){
 }
 function ownedBaby_(babyId,u){ensureFamilySchema_();const scope=familyScope_(u);const b=rows_(SHEETS.BABIES).find(r=>String(r[0])===String(babyId)&&String(r[8])===scope&&String(r[7])==='Activo');if(!b)throw new Error('No tienes acceso a este perfil de bebé.');return {id:String(b[0]),name:String(b[2]),birthDate:dateString_(b[3]),sex:String(b[4]||''),heightCm:b[5]||''};}
 function babyListFor_(u){ensureFamilySchema_();const scope=familyScope_(u);return rows_(SHEETS.BABIES).filter(r=>String(r[8])===scope&&String(r[7])==='Activo').map(r=>({id:String(r[0]),name:String(r[2]),birthDate:dateString_(r[3]),sex:String(r[4]||''),heightCm:r[5]||''}));}
-function bootstrap_(p){const u=userFor_(p.token),babies=babyListFor_(u),scope=familyScope_(u);const first=babies.length?getRecordsFor_(scope,babies[0].id):[];return {ok:true,user:u,babies,records:first};}
+function bootstrap_(p){
+  const u=userFor_(p.token),babies=babyListFor_(u),scope=familyScope_(u);
+  const selected=babies.find(b=>String(b.id)===String(p.babyId||''))||babies[0]||null;
+  const babyId=selected?selected.id:'';
+  const records=babyId?getRecordsFor_(scope,babyId):[];
+  const medications=babyId?getMedicationsFor_(scope,babyId):[];
+  const events=babyId?rows_(SHEETS.EVENTS).filter(r=>String(r[10])===scope&&String(r[2])===babyId&&String(r[8]||'Activo')==='Activo').map(eventObject_):[];
+  return {ok:true,user:u,babies,records,medications,events};
+}
 function getBabies_(p){const u=userFor_(p.token);return {ok:true,babies:babyListFor_(u)};}
 function addBaby_(p){const u=userFor_(p.token),name=String(p.name||'').trim(),birth=String(p.birthDate||'');if(name.length<1)throw new Error('Escribe el nombre del bebé.');if(!/^\d{4}-\d{2}-\d{2}$/.test(birth)||birth>Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd'))throw new Error('Fecha de nacimiento inválida.');const h=p.heightCm===''?'':Number(p.heightCm);if(h!==''&&(!isFinite(h)||h<20||h>70))throw new Error('Estatura inválida.');const id=uuid_();sheet_(SHEETS.BABIES).appendRow([id,u.id,name,birth,String(p.sex||''),h,new Date(),'Activo',familyScope_(u)]);return {ok:true,baby:{id,name,birthDate:birth,sex:p.sex||'',heightCm:h}};}
 
