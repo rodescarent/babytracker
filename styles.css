@@ -1136,3 +1136,14 @@ body:not(.page-view) #medicationDashboard,body:not(.page-view) #monthlyDevelopme
 .quick-tile:has(.tile-meta){gap:6px}
 .medication-dashboard-card[hidden]{display:none!important}
 @media(max-width:700px){.tile-meta{padding:4px 5px;font-size:9px}.quick-tile-secondary .tile-meta{font-size:9px}.quick-tile:has(.tile-meta){gap:4px}}
+
+/* Estado discreto de sincronización en la barra superior */
+.sync-status{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:220px;padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.2;text-align:center;background:rgba(255,255,255,.88);color:#514276;box-shadow:0 2px 8px rgba(40,25,80,.08)}
+.sync-status[hidden]{display:none!important}
+.sync-status.syncing{color:#514276;background:rgba(255,255,255,.9)}
+.sync-status.offline{color:#9a4b28;background:#fff0e8}
+.sync-status.success{color:#26734b;background:#eaf8ef}
+.sync-cloud{font-size:16px;line-height:1;white-space:nowrap}
+.sync-cloud-loading{display:inline-block;animation:syncCloudPulse 1s ease-in-out infinite}
+@keyframes syncCloudPulse{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+@media(max-width:520px){.sync-status{max-width:145px;padding:5px 7px;font-size:9px;gap:4px}.sync-cloud{font-size:14px}}
