@@ -22,7 +22,7 @@ function ensureFamilySchema_(){
   specs.forEach(([name,header,col,userCol])=>{const sh=sheet_(name);let last=Math.max(1,sh.getLastColumn());const h=sh.getRange(1,1,1,last).getValues()[0];let idx=h.indexOf(header)+1;if(!idx){idx=last+1;sh.getRange(1,idx).setValue(header);}const n=sh.getLastRow();if(n>1){const vals=sh.getRange(2,1,n-1,Math.max(idx,userCol)).getValues();for(let i=0;i<vals.length;i++){if(!String(vals[i][idx-1]||'')){const uid=String(vals[i][userCol-1]||'');if(uid)sh.getRange(i+2,idx).setValue('P:'+uid);}}}});
   sheet_(SHEETS.FAMILIES);sheet_(SHEETS.MEMBERS);
 }
-function familyMembership_(userId){ensureFamilySchema_();return rows_(SHEETS.MEMBERS).find(r=>String(r[1])===String(userId)&&String(r[3])==='Activo')||null;}
+function familyMembership_(userId){const sh=ss_().getSheetByName(SHEETS.MEMBERS);if(!sh||sh.getLastRow()<2)return null;const last=sh.getLastRow();const values=sh.getRange(2,1,last-1,4).getValues();for(let i=values.length-1;i>=0;i--){const row=values[i];if(String(row[1])===String(userId)&&String(row[3])==='Activo')return row;}return null;}
 function familyScope_(u){const m=familyMembership_(u.id);return m?String(m[0]):'P:'+u.id;}
 function familyCode_(){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let out='';for(let i=0;i<8;i++)out+=chars[Math.floor(Math.random()*chars.length)];return out;}
 function familyByCode_(code){return rows_(SHEETS.FAMILIES).find(r=>String(r[3]).toUpperCase()===String(code).trim().toUpperCase()&&String(r[5])==='Activo')||null;}
